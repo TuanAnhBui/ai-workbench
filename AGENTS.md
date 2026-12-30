@@ -21,7 +21,7 @@ Read this file before planning or editing code in this repository.
 5. **Immutable Contracts:** Never mutate an `APPROVED` tool version's schema in place; create a new version. Never bypass the Eval Gate when promoting a workflow from `DRAFT` to `APPROVED`.
 6. **Real Verification Tests (No Fake Mocks):**
    - `LLM_MOCK_MODE=true` may be used for deterministic, zero-cost LLM responses in `pytest`.
-   - **Never** mock away PostgreSQL, `pgvector`, Redis, optimistic locking, fencing tokens, or Docker sandboxing when testing those guarantees. Run against the real `infra/docker-compose.yml` services.
+   - **Never** mock away PostgreSQL, `pgvector`, Redis, optimistic locking, fencing tokens, or Docker sandboxing when testing those guarantees. Run against the real `infra/docker-compose.yml` services using the isolated `workbench_test` DB + Redis DB `1` via `make test` and session-scoped `pytest-asyncio` fixtures in `tests/conftest.py`.
 7. **Clean OpenAPI Contract:** Use explicit Pydantic request/response models and HTTP status codes (`400`, `401`, `403`, `404`, `409`, `422`, `429`) so `contracts/openapi.json` stays clean for the frontend and platform teams.
 8. **Keep Scope Tight:** Implement only the current day's pieces. Do not prematurely build future days' features unless required by `docs/ARCHITECTURE.md`.
 9. **Git Hygiene:** After verification passes, summarize exact files changed and test commands run so the user can commit cleanly per day (`day-XX: <summary>`).

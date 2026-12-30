@@ -13,6 +13,8 @@
 - **Pluggable Identity (`auth/provider.py`):** Never read `request.headers["X-Tenant-Id"]` inside routers. Extract `IdentityContext(tenant_id, user_id, role)` in one provider so swapping header auth for corporate SSO/JWT later touches **one file**.
 - **`BlobStore` Seam (`services/blob_store.py`):** Save raw uploaded bytes behind a tiny `BlobStore` protocol (`LocalBlobStore` under `data/uploads/` now → `AzureBlobStore` on AKS later).
 - **Schema vs. ORM Separation:** Keep Pydantic request/response models in `schemas/chat.py` separate from SQLAlchemy tables in `db/models.py` so DB refactors never leak into `contracts/openapi.json`.
+- **Root `.env` Resolution (`config.py`):** Because `Makefile` runs `uvicorn`, `alembic`, and `pytest` from `services/workbench-api/`, resolve `env_file=(Path(__file__).resolve().parents[4] / ".env", ".env")` in `Settings` so root `.env` loads reliably from any working directory *and* inside Docker.
+- **Isolated Test DB + Session Event Loop (`tests/conftest.py`):** Point `make test` at `workbench_test` + Redis DB `1` so automated tests never pollute/wipe your local dev DB. Use `httpx.AsyncClient(transport=ASGITransport(app=app), base_url="http://test")` with session-scoped `pytest-asyncio` loop (or `NullPool`) to avoid `asyncpg` cross-loop `RuntimeError`s.
 - **Day 1 Test Hygiene:** Always pass explicit `X-Tenant-Id: tenant_demo` in tests starting today so strict tenant enforcement on Day 12 never breaks Day 1 tests.
 
 ---
@@ -33,6 +35,7 @@
 - `services/workbench-api/src/workbench_api/routers/chat.py` — Thin HTTP routes.
 - `services/workbench-api/src/workbench_api/main.py` — FastAPI app factory, CORS, `X-Request-Id` middleware, `/healthz`, `/readyz`.
 - `apps/workbench-web/` — Scaffold Vite + React + TS + Tailwind; create `src/api/client.ts` and `src/pages/WorkbenchChat.tsx`.
+- `services/workbench-api/tests/conftest.py` — Session-scoped async engine/migration setup against `workbench_test`, per-test cleanup, and `httpx.AsyncClient(transport=ASGITransport(app=app))` fixture.
 - `services/workbench-api/tests/test_day_01.py`.
 
 ---

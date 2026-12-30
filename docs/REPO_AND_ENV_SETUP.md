@@ -65,10 +65,9 @@ ai-workbench/
     ├── ARCHITECTURE.md                 # Master system design blueprint
     ├── REPO_AND_ENV_SETUP.md           # This file
     ├── AI_WORKFLOW_PLAYBOOK.md         # Daily human + coding assistant playbook
-    ├── LEARNING_LOG.md                 # Your daily 3-bullet notes (feeds Day 21 RFC)
     ├── RFC_AI_WORKBENCH.md             # Day 21 deliverable (2-page Architecture RFC)
-    ├── daily-specs/                    # Your manual 15-min specs (day-01.md ... day-21.md)
     └── plan/                           # README.md tracker + day-01.md ... day-21.md
+                                        # (each day-XX.md includes Architect Notes & Learning Log)
 ```
 
 ---
@@ -116,17 +115,14 @@ docker compose version # Docker Compose v2
 
 > **Tip (Recommended Python Manager):** Installing [`uv`](https://docs.astral.sh/uv/) (`brew install uv`) makes Python virtualenvs and dependency installs 10–50x faster than `pip`. Standard `python3 -m venv` works great too—both options are shown below.
 
-### Step 2: Initialize Git & Create the Directory Skeleton
-From `/Users/tuanbui/Documents/Projects/ai-workbench`:
+### Step 2: Create the Directory Skeleton
+Git (`main` branch + `origin`) and `.gitignore` (ignoring `*.epub`, `.env`, `.venv/`, `data/`) are **already initialized** in `/Users/tuanbui/Documents/Projects/ai-workbench`. Create the remaining folders and Python package markers:
 
 ```bash
-git init -b main
-
 mkdir -p infra contracts fixtures \
   services/workbench-api/src/workbench_api/{auth,db,schemas,middleware,llm,tools,services,routers} \
   services/workbench-api/{scripts,tests} \
-  apps/workbench-web \
-  docs/daily-specs
+  apps/workbench-web
 
 # Note: Do NOT pre-create services/workbench-api/alembic/ — `alembic init -t async alembic`
 # will create it cleanly on Day 1 (alembic init fails if the folder already exists).
@@ -136,43 +132,8 @@ touch services/workbench-api/src/workbench_api/__init__.py
 touch services/workbench-api/src/workbench_api/{auth,db,schemas,middleware,llm,tools,services,routers}/__init__.py
 ```
 
-*(Optional)* If you want a super clean repo root, move the 3 original study files into `docs/course/`:
-```bash
-mkdir -p docs/course
-mv 21-Day_Workbench_Build_Plan.md 21-Day_YouTube_Companion_List.md AI_System_Design_and_Architecture_21-Day_Listen_Only.epub docs/course/
-```
-
-### Step 3: Create `.gitignore`
-Create `.gitignore` at the repo root:
-
-```gitignore
-# Environment & secrets
-.env
-.env.local
-
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-.pytest_cache/
-.ruff_cache/
-*.egg-info/
-dist/
-build/
-
-# Node / Frontend
-node_modules/
-apps/workbench-web/dist/
-
-# Local runtime data (traces, dataset exports)
-data/
-
-# OS / Editor
-.DS_Store
-.vscode/
-.idea/
-```
+### Step 3: Verify `.gitignore`
+`.gitignore` is already committed at the repo root (excluding `*.epub`, `.env`, `.venv/`, `node_modules/`, and `data/`). Do **not** overwrite it—just verify with `cat .gitignore` that `*.epub` and `.env` are present.
 
 ### Step 4: Create `.env.example` and Your Local `.env`
 Create `.env.example` at the repo root:
@@ -273,6 +234,7 @@ dependencies = [
     "pgvector>=0.3.6",
     "redis>=5.2.0",
     "openai>=1.55.0",
+    "httpx>=0.28.0",
     "python-multipart>=0.0.17",
     "pypdf>=5.1.0",
     "jsonschema>=4.23.0",
@@ -282,7 +244,6 @@ dependencies = [
 dev = [
     "pytest>=8.3.0",
     "pytest-asyncio>=0.24.0",
-    "httpx>=0.28.0",
     "ruff>=0.8.0",
 ]
 
@@ -291,6 +252,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
 ```
 
@@ -319,7 +282,11 @@ migrate:
 	cd services/workbench-api && .venv/bin/alembic upgrade head
 
 test:
-	cd services/workbench-api && LLM_MOCK_MODE=true .venv/bin/pytest -v
+	cd services/workbench-api && \
+	DATABASE_URL=postgresql+asyncpg://workbench:workbench@localhost:5432/workbench_test \
+	REDIS_URL=redis://localhost:6379/1 \
+	LLM_MOCK_MODE=true \
+	.venv/bin/pytest -v
 
 dev-api:
 	cd services/workbench-api && .venv/bin/uvicorn workbench_api.main:app --reload --port 8000
@@ -328,7 +295,7 @@ dev-web:
 	cd apps/workbench-web && npm run dev
 
 openapi:
-	curl -s http://localhost:8000/openapi.json | python3 -m json.tool > contracts/openapi.json
+	cd services/workbench-api && LLM_MOCK_MODE=true .venv/bin/python -c "import json; from workbench_api.main import app; print(json.dumps(app.openapi(), indent=2))" > ../../contracts/openapi.json
 ```
 
 *(If using standard `python3 -m venv` instead of `uv`, replace `install-api` with `cd services/workbench-api && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`.)*
@@ -340,8 +307,10 @@ Run these commands to confirm your environment is 100% ready for Day 1:
 # 1. Start Postgres (pgvector) + Redis
 make up
 
-# 2. Verify Postgres + pgvector extension is available
+# 2. Verify Postgres + pgvector extension AND create isolated `workbench_test` DB
 docker exec -it workbench-postgres psql -U workbench -d workbench -c "CREATE EXTENSION IF NOT EXISTS vector; SELECT extname, extversion FROM pg_extension WHERE extname='vector';"
+docker exec -it workbench-postgres psql -U workbench -d workbench -c "CREATE DATABASE workbench_test;"
+docker exec -it workbench-postgres psql -U workbench -d workbench_test -c "CREATE EXTENSION IF NOT EXISTS vector;"
 
 # 3. Verify Redis responds PONG
 docker exec -it workbench-redis redis-cli ping
@@ -363,6 +332,7 @@ git commit -m "day-00: platform-ready repo structure, docs, and local infra"
 - [ ] `git status` is clean on `main` with your `day-00` commit.
 - [ ] `docker ps` shows both `workbench-postgres` and `workbench-redis` as `healthy`.
 - [ ] `pgvector` extension installs cleanly in `workbench` DB and `redis-cli ping` returns `PONG`.
-- [ ] `services/workbench-api/.venv/bin/python -c "import fastapi, sqlalchemy, pgvector, redis, openai; print('OK')"` prints `OK`.
+- [ ] `workbench_test` DB exists with `vector` extension enabled (keeps `make test` isolated from your local dev DB).
+- [ ] `services/workbench-api/.venv/bin/python -c "import fastapi, sqlalchemy, pgvector, redis, openai, httpx; print('OK')"` prints `OK`.
 - [ ] `.env` exists locally (and is NOT tracked by git).
-- [ ] You've created `docs/LEARNING_LOG.md` (even just a title header) and are ready to write your 15-min `docs/daily-specs/day-01.md`!
+- [ ] You've opened `docs/plan/day-01.md` and filled in Section 6 (**15-Min Architect Notes**) before kicking off Day 1!

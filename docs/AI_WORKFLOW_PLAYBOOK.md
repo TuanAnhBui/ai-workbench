@@ -13,7 +13,7 @@ Think of yourself as the **Staff Architect & QA Breaker**, and the coding assist
 | Phase | Time | Owner | What You Do | Why |
 | :--- | :--- | :--- | :--- | :--- |
 | **0. Learn** | Morning | **You (100% Manual)** | Watch the 15–20m YouTube primer + listen to the EPUB chapter & Capstone Drill. | Builds your mental model before touching code. |
-| **1. Architect** | 15 min | **You (Manual — No Code Gen)** | Fill out the **Daily Design Spec** (Template 1 below): data flow, exact schema/API fields, 2–3 failure modes, and the exact failure test you want to prove. *(Optional: use `/grill-me` so the AI quizzes your design instead of designing for you.)* | If the AI designs the architecture, you won't retain DDIA/AI Eng. A crisp 15-line spec also cuts AI hallucinations by ~80%. |
+| **1. Architect** | 15 min | **You (Manual — No Code Gen)** | Fill out Section 6 (**15-Min Architect Notes**) at the bottom of `docs/plan/day-XX.md` using Template 1 below: data flow, exact schema/API fields, 2–3 failure modes, and the exact failure test you want to prove. *(Optional: use `/grill-me` so the AI quizzes your design instead of designing for you.)* | If the AI designs the architecture, you won't retain DDIA/AI Eng. A crisp 15-line spec also cuts AI hallucinations by ~80%. |
 | **2. Plan & Build** | 60 min | **AI Builds, You Steer & Review** | Feed `docs/plan/day-XX.md` (with your 15-min Architect Notes filled in) using **Template 2**. Require a file-by-file plan first (`/plan`), then let the AI write boilerplate, Alembic migrations, endpoints, React UI slices, and `pytest` scaffolding. **You manually review critical logic** (SQL queries, concurrency locks, Docker flags, guardrails). | Maximizes coding speed on boilerplate while keeping you in control of every architectural guarantee. |
 | **3. Break & Verify** | 45 min | **You Lead, AI Assists** | Run `pytest`, then **manually break the system**: inspect Postgres tables (`psql`), inspect Redis keys (`redis-cli`), hit `/docs` Swagger UI, kill a worker mid-run, test cross-tenant `curl`, or run the malicious sandbox script. Finish with a 3-bullet learning log. | Proves the concept actually works—and catches the #1 AI coding bug: *tests that mock away the thing they're supposed to prove*. |
 
@@ -30,8 +30,8 @@ On these days, **read every line** of the core module the assistant writes:
 
 ## 2. Five Copy-Paste Templates for Daily Execution
 
-### Template 1: Daily 15-Min Architect Spec (You Fill This Out Manually)
-Save a tiny file at `docs/daily-specs/day-XX.md` (takes 10–15 min, bullet points only):
+### Template 1: Daily 15-Min Architect Notes (Fill in Section 6 of `docs/plan/day-XX.md`)
+Keep everything for the day in **one file** (`docs/plan/day-XX.md`, takes 10–15 min, bullet points only):
 
 ```markdown
 # Day XX Design Spec — <Topic>
@@ -141,4 +141,4 @@ Once you finish Week 1 (around Day 7), you'll notice repetitive workflows. That'
 1. **The "Rubber-Stamp" Trap:** Clicking Accept on 400 lines of code without reading the core 40 lines. *Fix:* Always ask the assistant to explain the 1–2 trickiest functions in plain English and trace the SQL/Redis commands yourself.
 2. **The "Mocked-Away Guarantee" Trap:** Assistants love to write unit tests that mock Docker, Redis, or Postgres transactions—so the test passes even when the real system is broken. *Fix:* Explicitly require real Postgres, real Redis, and real Docker containers in your `test_day_XX.py` verification tests (only mock the external LLM API via `LLM_MOCK_MODE=true`).
 3. **The "Mega-Prompt" Trap:** Asking the assistant to build 3 days at once. *Fix:* Strictly 1 day per branch/commit (`git commit -m "day-04: latency percentiles & observability"`). Small commits make diffs easy to review and revert.
-4. **Skipping the 3-Bullet Reflection:** At the end of each day, append 3 bullets to `docs/LEARNING_LOG.md` (*What I built*, *What broke/surprised me*, *1 line for the Day 21 RFC*). On Day 21, your 2-page Architecture RFC will practically write itself!
+4. **Skipping the 3-Bullet Reflection:** At the end of each day, fill in the **Day-End 3-Bullet Reflection** at the bottom of `docs/plan/day-XX.md` (*What I built*, *What broke/surprised me*, *1 line for the Day 21 RFC*) and check off the day in `docs/plan/README.md`. On Day 21, your 2-page Architecture RFC will practically write itself!
