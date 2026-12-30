@@ -14,7 +14,9 @@ ai-workbench/
 ├── .env.example                        # Safe template of all required environment variables
 │
 ├── infra/
-│   └── docker-compose.yml              # Local Postgres 16 (pgvector) + Redis 7
+│   ├── docker-compose.yml              # Local Postgres 16 (pgvector), Redis 7, and SearXNG
+│   └── searxng/
+│       └── settings.yml                # Enables JSON API format for self-hosted web_search
 │
 ├── contracts/                          # Public integration surface for platform & frontend teams
 │   ├── openapi.json                    # Auto-exported FastAPI OpenAPI 3.1 contract
@@ -119,7 +121,7 @@ docker compose version # Docker Compose v2
 Git (`main` branch + `origin`) and `.gitignore` (ignoring `*.epub`, `.env`, `.venv/`, `data/`) are **already initialized** in `/Users/tuanbui/Documents/Projects/ai-workbench`. Create the remaining folders and Python package markers:
 
 ```bash
-mkdir -p infra contracts fixtures \
+mkdir -p infra/searxng contracts fixtures \
   services/workbench-api/src/workbench_api/{auth,db,schemas,middleware,llm,tools,services,routers} \
   services/workbench-api/{scripts,tests} \
   apps/workbench-web
@@ -156,9 +158,9 @@ LLM_FAST_MODEL=gpt-4o-mini
 LLM_STRONG_MODEL=gpt-4o
 LLM_EMBEDDING_MODEL=text-embedding-3-small
 
-# External Web Search Tool (Day 7: Tavily / Serper / Bing — mocked when LLM_MOCK_MODE=true)
-WEB_SEARCH_PROVIDER=tavily
-WEB_SEARCH_API_KEY=your-search-api-key-here
+# Self-Hosted Web Search (Day 7: SearXNG in infra/docker-compose.yml — mocked when LLM_MOCK_MODE=true)
+SEARCH_PROVIDER=searxng
+SEARXNG_URL=http://localhost:8080
 
 # Set true for deterministic, zero-cost automated tests
 LLM_MOCK_MODE=true
@@ -169,8 +171,24 @@ Copy it to your local `.env` (git-ignored) and fill in your real `LLM_API_KEY` w
 cp .env.example .env
 ```
 
-### Step 5: Create `infra/docker-compose.yml`
-Create `infra/docker-compose.yml` (Postgres 16 with `pgvector` pre-installed + Redis 7):
+### Step 5: Create `infra/searxng/settings.yml` & `infra/docker-compose.yml`
+First, create `infra/searxng/settings.yml` (SearXNG disables JSON output by default—this enables `/search?q=...&format=json` for our `web_search` tool):
+
+```yaml
+use_default_settings: true
+
+server:
+  secret_key: "local-dev-searxng-secret-change-in-prod"
+  limiter: false
+
+search:
+  safe_search: 1
+  formats:
+    - html
+    - json
+```
+
+Now create `infra/docker-compose.yml` (Postgres 16 with `pgvector` + Redis 7 + self-hosted SearXNG):
 
 ```yaml
 services:
@@ -203,6 +221,19 @@ services:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
+      retries: 10
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: workbench-searxng
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- 'http://localhost:8080/healthz' >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
       retries: 10
 
 volumes:
@@ -312,8 +343,9 @@ docker exec -it workbench-postgres psql -U workbench -d workbench -c "CREATE EXT
 docker exec -it workbench-postgres psql -U workbench -d workbench -c "CREATE DATABASE workbench_test;"
 docker exec -it workbench-postgres psql -U workbench -d workbench_test -c "CREATE EXTENSION IF NOT EXISTS vector;"
 
-# 3. Verify Redis responds PONG
+# 3. Verify Redis responds PONG & SearXNG JSON search responds
 docker exec -it workbench-redis redis-cli ping
+curl -s "http://localhost:8080/search?q=ibuprofen&format=json" | head -c 300 && echo ""
 
 # 4. Install Python backend virtualenv & packages
 make install-api
@@ -330,7 +362,8 @@ git commit -m "day-00: platform-ready repo structure, docs, and local infra"
 
 ## 4. Day 0 Readiness Checklist (Before Starting Day 1)
 - [ ] `git status` is clean on `main` with your `day-00` commit.
-- [ ] `docker ps` shows both `workbench-postgres` and `workbench-redis` as `healthy`.
+- [ ] `docker ps` shows `workbench-postgres`, `workbench-redis`, and `workbench-searxng` running cleanly.
+- [ ] `curl -s "http://localhost:8080/search?q=ibuprofen&format=json"` returns JSON results from your self-hosted SearXNG.
 - [ ] `pgvector` extension installs cleanly in `workbench` DB and `redis-cli ping` returns `PONG`.
 - [ ] `workbench_test` DB exists with `vector` extension enabled (keeps `make test` isolated from your local dev DB).
 - [ ] `services/workbench-api/.venv/bin/python -c "import fastapi, sqlalchemy, pgvector, redis, openai, httpx; print('OK')"` prints `OK`.

@@ -10,7 +10,7 @@
 
 ## 1. Best Practices & "Why" Notes
 - **Separate Tools from the Executor:** Put tool implementations in `tools/builtin.py` with explicit Pydantic input/output schemas. That clean boundary makes Day 10 (immutable versioned `ToolRegistry` + HTTP/MCP adapters) and Day 16 (Docker sandboxed tools) plug in effortlessly.
-- **Internal RAG vs. External Web Search:** Give the agent both `search_docs` (internal company policies via Day 6 Hybrid RAG) and `web_search` (external internet search via pluggable Tavily/Serper/Bing API, mocked when `LLM_MOCK_MODE=true`)—setting up clear egress governance on Day 17.
+- **Internal RAG vs. Self-Hosted External Web Search:** Give the agent both `search_docs` (internal company policies via Day 6 Hybrid RAG) and `web_search` (self-hosted **SearXNG** running in `infra/docker-compose.yml` via `SEARXNG_URL` behind a `SearchProvider` interface, mocked deterministically when `LLM_MOCK_MODE=true`)—zero 3rd-party search API keys, full control over egress & Day 17 PII/PHI scrubbing.
 - **Hard Execution Budget (`max_steps=8`):** Always bound agent loops with a deterministic step counter and structured failure (`MAX_STEPS_EXCEEDED`) so a confused LLM can never burn infinite tokens.
 
 ---
@@ -20,7 +20,7 @@
 - `services/workbench-api/src/workbench_api/tools/builtin.py` — 6 typed Approved Tools:
   1. `parse_csv` (deterministic CSV parser)
   2. `search_docs` (Day 6 Hybrid RAG over active internal clinical guidelines)
-  3. `web_search` (external internet/literature reference search via pluggable Tavily/Serper/Bing API + deterministic mock mode)
+  3. `web_search` (self-hosted SearXNG JSON API at `SEARXNG_URL` via `httpx.AsyncClient` + deterministic mock when `LLM_MOCK_MODE=true`)
   4. `calculate_totals` (deterministic Python counts & summary stats by diagnosis/severity)
   5. `flag_violations` (rule-based clinical criteria & adverse-event flagging)
   6. `format_report` (standardized structured export supporting `output_format: "json" | "csv" | "markdown"`)
