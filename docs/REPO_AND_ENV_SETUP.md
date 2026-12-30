@@ -101,24 +101,74 @@ Understanding *why* files live where they do is half of system design:
 
 ---
 
-## 3. Step-by-Step Environment Setup (Do This Yourself Before Day 1)
+## 3. Fresher-Friendly Step-by-Step Environment Setup (macOS)
 
-### Step 1: Verify Prerequisites (macOS)
-Run these in your terminal to confirm all required tools are installed:
+Follow these steps in order in your Terminal (or VS Code / Cursor terminal). Do **not** skip verification checks—they catch 95% of setup issues before Day 1.
 
+---
+
+### Step 0: Install Required Tools (One-Time Mac Setup)
+
+#### 0.1 Install Homebrew (macOS package manager)
+Check if Homebrew is already installed:
 ```bash
-git --version          # Git 2.x+
-python3 --version      # Python 3.11+ (3.11 or 3.12 recommended)
-node --version         # Node 20+ (for Vite + React)
-npm --version          # npm 10+
-docker --version       # Docker Desktop running
-docker compose version # Docker Compose v2
+brew --version
+```
+If you see `command not found: brew`, install it:
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+*(After installation, follow the 2–3 `echo ... >> ~/.zprofile` commands printed in your terminal so `brew` is on your `PATH`, then restart your terminal.)*
+
+#### 0.2 Install Git, Python 3.11+, `uv`, and Node.js 20+
+```bash
+brew install git python@3.11 uv node@20
+```
+*(If `node` isn't found after installing `node@20`, run `brew link --overwrite node@20` or `brew install node`.)*
+
+Verify all 4 tools work:
+```bash
+git --version          # e.g. git version 2.4x.x
+python3 --version      # e.g. Python 3.11.x (or 3.12.x)
+uv --version           # e.g. uv 0.5.x
+node --version         # e.g. v20.x.x (or v22.x.x)
+npm --version          # e.g. 10.x.x
 ```
 
-> **Tip (Recommended Python Manager):** Installing [`uv`](https://docs.astral.sh/uv/) (`brew install uv`) makes Python virtualenvs and dependency installs 10–50x faster than `pip`. Standard `python3 -m venv` works great too—both options are shown below.
+> **What is `uv`?** `uv` is a modern Python package and virtual environment manager written in Rust. It replaces `pip` + `venv` and installs dependencies 10–50× faster.
 
-### Step 2: Create the Directory Skeleton
-Git (`main` branch + `origin`) and `.gitignore` (ignoring `*.epub`, `.env`, `.venv/`, `data/`) are **already initialized** in `/Users/tuanbui/Documents/Projects/ai-workbench`. Create the remaining folders and Python package markers:
+#### 0.3 Install & Start Docker Desktop
+1. Download and install **Docker Desktop for Mac** (Apple Silicon or Intel): https://www.docker.com/products/docker-desktop/ (or `brew install --cask docker`).
+2. **Open the Docker Desktop app** from Applications and wait until the whale icon in your top menu bar says **Engine running**.
+3. Verify Docker in your terminal:
+```bash
+docker --version
+docker compose version
+```
+
+---
+
+### Step 1: Clone the Repository (or Pull Latest)
+
+- **If you are starting on a fresh machine**, clone the repo and `cd` into it:
+```bash
+cd ~/Documents/Projects   # or wherever you keep code
+git clone https://github.com/TuanAnhBui/ai-workbench.git
+cd ai-workbench
+```
+
+- **If you already have `/Users/tuanbui/Documents/Projects/ai-workbench` open**, just `cd` into it and confirm you're on `main`:
+```bash
+cd /Users/tuanbui/Documents/Projects/ai-workbench
+git status
+git pull origin main
+```
+
+---
+
+### Step 2: Create the Directory Skeleton & Python Package Markers
+
+Run this from the repo root (`ai-workbench/`):
 
 ```bash
 mkdir -p infra/searxng contracts fixtures \
@@ -126,21 +176,33 @@ mkdir -p infra/searxng contracts fixtures \
   services/workbench-api/{scripts,tests} \
   apps/workbench-web
 
-# Note: Do NOT pre-create services/workbench-api/alembic/ — `alembic init -t async alembic`
-# will create it cleanly on Day 1 (alembic init fails if the folder already exists).
+# IMPORTANT: Do NOT pre-create `services/workbench-api/alembic/`!
+# On Day 1, `alembic init -t async alembic` will create it automatically (and fails if it already exists).
 
-# Create Python package markers
+# Create `__init__.py` files so Python recognizes these folders as importable packages
 touch services/workbench-api/src/workbench_api/__init__.py
 touch services/workbench-api/src/workbench_api/{auth,db,schemas,middleware,llm,tools,services,routers}/__init__.py
 ```
 
-### Step 3: Verify `.gitignore`
-`.gitignore` is already committed at the repo root (excluding `*.epub`, `.env`, `.venv/`, `node_modules/`, and `data/`). Do **not** overwrite it—just verify with `cat .gitignore` that `*.epub` and `.env` are present.
+---
+
+### Step 3: Verify `.gitignore` (Do NOT Overwrite!)
+`.gitignore` is already committed in the repo root so large `.epub` books, `.env` secrets, `.venv/`, `node_modules/`, and local `data/` are never pushed to GitHub.
+
+Verify it contains `*.epub` and `.env`:
+```bash
+cat .gitignore
+```
+
+---
 
 ### Step 4: Create `.env.example` and Your Local `.env`
-Create `.env.example` at the repo root:
+- **`.env.example`** is a safe template committed to Git (no real API keys).
+- **`.env`** is your private local config (ignored by Git).
 
-```env
+Create `.env.example`:
+```bash
+cat << 'EOF' > .env.example
 # Service & Platform Settings
 APP_ENV=local
 API_PREFIX=/api/v1/workbench
@@ -164,17 +226,22 @@ SEARXNG_URL=http://localhost:8080
 
 # Set true for deterministic, zero-cost automated tests
 LLM_MOCK_MODE=true
+EOF
 ```
 
-Copy it to your local `.env` (git-ignored) and fill in your real `LLM_API_KEY` when ready for live runs:
+Copy `.env.example` to `.env`:
 ```bash
 cp .env.example .env
 ```
+*(When you're ready to run live LLM calls in the UI, open `.env` and replace `your-api-key-here` with your real API key, and set `LLM_MOCK_MODE=false`.)*
+
+---
 
 ### Step 5: Create `infra/searxng/settings.yml` & `infra/docker-compose.yml`
-First, create `infra/searxng/settings.yml` (SearXNG disables JSON output by default—this enables `/search?q=...&format=json` for our `web_search` tool):
 
-```yaml
+1. Create `infra/searxng/settings.yml` (SearXNG disables JSON output by default—this enables `/search?q=...&format=json` for our self-hosted `web_search` tool):
+```bash
+cat << 'EOF' > infra/searxng/settings.yml
 use_default_settings: true
 
 server:
@@ -186,11 +253,12 @@ search:
   formats:
     - html
     - json
+EOF
 ```
 
-Now create `infra/docker-compose.yml` (Postgres 16 with `pgvector` + Redis 7 + self-hosted SearXNG):
-
-```yaml
+2. Create `infra/docker-compose.yml` (runs 3 local containers: **Postgres 16 + pgvector**, **Redis 7**, and **SearXNG**):
+```bash
+cat << 'EOF' > infra/docker-compose.yml
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -239,12 +307,16 @@ services:
 volumes:
   workbench_pgdata:
   workbench_redisdata:
+EOF
 ```
 
-### Step 6: Create `services/workbench-api/pyproject.toml`
-Create `services/workbench-api/pyproject.toml`:
+---
 
-```toml
+### Step 6: Create `services/workbench-api/pyproject.toml`
+This file defines your Python backend package (`workbench_api`), its dependencies, and `pytest` async settings:
+
+```bash
+cat << 'EOF' > services/workbench-api/pyproject.toml
 [build-system]
 requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
@@ -286,12 +358,16 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
+EOF
 ```
 
-### Step 7: Create the Root `Makefile`
-Create `Makefile` at the repo root (remember: Makefiles require **tabs**, not spaces, for recipe indentation):
+---
 
-```makefile
+### Step 7: Create the Root `Makefile`
+> **Important for Freshers:** A `Makefile` requires **real TAB characters** (not spaces!) before each command line. Using the `cat << 'EOF' > Makefile` command below preserves tabs automatically so you won't hit a syntax error.
+
+```bash
+cat << 'EOF' > Makefile
 .PHONY: up down logs install-api install-web migrate test dev-api dev-web openapi
 
 up:
@@ -304,7 +380,7 @@ logs:
 	docker compose -f infra/docker-compose.yml logs -f
 
 install-api:
-	cd services/workbench-api && uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"
+	cd services/workbench-api && uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
 
 install-web:
 	cd apps/workbench-web && npm install
@@ -327,45 +403,86 @@ dev-web:
 
 openapi:
 	cd services/workbench-api && LLM_MOCK_MODE=true .venv/bin/python -c "import json; from workbench_api.main import app; print(json.dumps(app.openapi(), indent=2))" > ../../contracts/openapi.json
+EOF
 ```
 
-*(If using standard `python3 -m venv` instead of `uv`, replace `install-api` with `cd services/workbench-api && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`.)*
+---
 
-### Step 8: Install Dependencies, Boot Infra & Verify Day 0 Readiness
-Run these commands to confirm your environment is 100% ready for Day 1:
+### Step 8: Boot Docker Infra, Create Python `.venv` with `uv`, & Verify Everything
 
+Run these commands one block at a time:
+
+#### 8.1 Start Postgres, Redis & SearXNG
 ```bash
-# 1. Start Postgres (pgvector) + Redis
 make up
+docker ps
+```
+Wait ~10–15 seconds and verify all 3 containers (`workbench-postgres`, `workbench-redis`, `workbench-searxng`) are `Up` / `healthy`.
 
-# 2. Verify Postgres + pgvector extension AND create isolated `workbench_test` DB
+#### 8.2 Enable `pgvector` & Create Isolated `workbench_test` DB
+```bash
+# Enable pgvector in your dev DB
 docker exec -it workbench-postgres psql -U workbench -d workbench -c "CREATE EXTENSION IF NOT EXISTS vector; SELECT extname, extversion FROM pg_extension WHERE extname='vector';"
+
+# Create a separate DB for `make test` so automated tests never wipe your manual dev data
 docker exec -it workbench-postgres psql -U workbench -d workbench -c "CREATE DATABASE workbench_test;"
 docker exec -it workbench-postgres psql -U workbench -d workbench_test -c "CREATE EXTENSION IF NOT EXISTS vector;"
+```
 
-# 3. Verify Redis responds PONG & SearXNG JSON search responds
+#### 8.3 Verify Redis & Self-Hosted SearXNG
+```bash
 docker exec -it workbench-redis redis-cli ping
+# Expected: PONG
+
 curl -s "http://localhost:8080/search?q=ibuprofen&format=json" | head -c 300 && echo ""
+# Expected: JSON starting with {"query": "ibuprofen", "results": [...]}
+```
 
-# 4. Install Python backend virtualenv & packages
+#### 8.4 Create the Python Virtual Environment (`.venv`) & Install Packages with `uv`
+```bash
 make install-api
+```
+> **What just happened?** `uv venv --python 3.11 .venv` created an isolated Python environment at `services/workbench-api/.venv`, and `uv pip install -e ".[dev]"` installed `workbench-api` in **editable mode** (`-e`) plus all dependencies (`fastapi`, `sqlalchemy`, `pgvector`, `redis`, `openai`, `httpx`, `pytest`).
+>
+> **Tip (Optional):** Whenever you want to run Python commands manually inside `services/workbench-api/`, you can either prefix with `.venv/bin/python` (like the `Makefile` does) or activate the venv in your shell:
+> ```bash
+> source services/workbench-api/.venv/bin/activate
+> # Your prompt will show (.venv); run `deactivate` when done.
+> ```
 
-# 5. Pre-pull the Python image you'll use for the Day 16 Docker Sandbox
+Verify Python imports work cleanly:
+```bash
+services/workbench-api/.venv/bin/python -c "import fastapi, sqlalchemy, pgvector, redis, openai, httpx, pytest; print('ALL IMPORTS OK')"
+```
+
+#### 8.5 Pre-Pull the Sandbox Image (Used on Day 16)
+```bash
 docker pull python:3.11-slim
+```
 
-# 6. Create your Day 0 initial commit
+#### 8.6 Commit & Push Your Day 0 Setup
+```bash
 git add .
-git commit -m "day-00: platform-ready repo structure, docs, and local infra"
+git status
+git commit -m "day-00: platform-ready repo structure, docker infra, and uv venv setup"
+git push origin main
 ```
 
 ---
 
 ## 4. Day 0 Readiness Checklist (Before Starting Day 1)
-- [ ] `git status` is clean on `main` with your `day-00` commit.
+- [ ] `git status` is clean on `main` and pushed to `origin` (`.env` and `.venv/` are NOT tracked).
 - [ ] `docker ps` shows `workbench-postgres`, `workbench-redis`, and `workbench-searxng` running cleanly.
-- [ ] `curl -s "http://localhost:8080/search?q=ibuprofen&format=json"` returns JSON results from your self-hosted SearXNG.
-- [ ] `pgvector` extension installs cleanly in `workbench` DB and `redis-cli ping` returns `PONG`.
-- [ ] `workbench_test` DB exists with `vector` extension enabled (keeps `make test` isolated from your local dev DB).
-- [ ] `services/workbench-api/.venv/bin/python -c "import fastapi, sqlalchemy, pgvector, redis, openai, httpx; print('OK')"` prints `OK`.
-- [ ] `.env` exists locally (and is NOT tracked by git).
+- [ ] `workbench` and `workbench_test` DBs both have the `vector` extension enabled.
+- [ ] `redis-cli ping` returns `PONG` and SearXNG `/search?q=ibuprofen&format=json` returns JSON.
+- [ ] `services/workbench-api/.venv/bin/python -c "import fastapi, sqlalchemy, pgvector, redis, openai, httpx, pytest; print('ALL IMPORTS OK')"` prints `ALL IMPORTS OK`.
+- [ ] `python:3.11-slim` Docker image is pulled locally.
 - [ ] You've opened `docs/plan/day-01.md` and filled in Section 6 (**15-Min Architect Notes**) before kicking off Day 1!
+
+---
+
+## 5. Common Setup Troubleshooting (Quick Fixes)
+- **`Cannot connect to the Docker daemon`:** Docker Desktop isn't running yet. Open the Docker Desktop app and wait for "Engine running".
+- **`port is already allocated` (5432, 6379, or 8080):** Another local Postgres/Redis/app is using that port. Stop the conflicting local service (`brew services stop postgresql@16` / `redis`) or change the host port in `infra/docker-compose.yml` + `.env`.
+- **`Makefile: *** missing separator. Stop.`:** Spaces were pasted instead of a TAB in `Makefile`. Re-run Step 7's `cat << 'EOF' > Makefile` command.
+- **`uv: command not found` after `brew install uv`:** Run `exec zsh` (or open a new terminal tab) so your shell reloads `PATH`.
