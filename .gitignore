@@ -1,0 +1,29 @@
+# Course media / large binary books
+*.epub
+
+# Environment & secrets
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+apps/workbench-web/dist/
+
+# Local runtime data (traces, dataset exports, local blob uploads)
+data/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
