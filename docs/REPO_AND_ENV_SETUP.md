@@ -101,68 +101,76 @@ Understanding *why* files live where they do is half of system design:
 
 ---
 
-## 3. Fresher-Friendly Step-by-Step Environment Setup (macOS)
+## 3. Fresher-Friendly Step-by-Step Environment Setup (Windows Devbox via WSL2)
 
-Follow these steps in order in your Terminal (or VS Code / Cursor terminal). Do **not** skip verification checks—they catch 95% of setup issues before Day 1.
+> **Why WSL2 (Ubuntu) on Windows?** Our `Makefile`, `cat << 'EOF'` blocks, `.venv/bin/...` paths, and Day 16 Docker sandbox commands all expect a Linux shell. Using **WSL2 (Ubuntu)** on your Windows devbox gives you a real Linux terminal inside Windows while Docker Desktop handles containers seamlessly.
 
 ---
 
-### Step 0: Install Required Tools (One-Time Mac Setup)
+### Step 0: One-Time Windows Devbox Setup
 
-#### 0.1 Install Homebrew (macOS package manager)
-Check if Homebrew is already installed:
-```bash
-brew --version
-```
-If you see `command not found: brew`, install it:
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-*(After installation, follow the 2–3 `echo ... >> ~/.zprofile` commands printed in your terminal so `brew` is on your `PATH`, then restart your terminal.)*
+#### 0.1 Enable WSL2 (Ubuntu) in Windows
+1. Open **PowerShell as Administrator** (Start Menu → search *PowerShell* → *Run as Administrator*) and run:
+   ```powershell
+   wsl --install
+   ```
+2. **Restart your Windows machine** if prompted.
+3. Open **Ubuntu** from the Start Menu and create your Linux username & password when asked.
+4. *(Tip for VS Code / Cursor users)*: Install the **WSL** extension, then open your project inside WSL (`code .` from the Ubuntu terminal).
 
-#### 0.2 Install Git, Python 3.11+, `uv`, and Node.js 20+
-```bash
-brew install git python@3.11 uv node@20
-```
-*(If `node` isn't found after installing `node@20`, run `brew link --overwrite node@20` or `brew install node`.)*
+#### 0.2 Install Docker Desktop for Windows (with WSL2 Integration)
+1. Download and install **Docker Desktop for Windows**: https://www.docker.com/products/docker-desktop/
+2. Open **Docker Desktop**, go to **Settings → General**, and verify **Use the WSL 2 based engine** is checked.
+3. Go to **Settings → Resources → WSL Integration**, toggle **ON** for **Ubuntu**, and click **Apply & Restart**.
+4. Wait until Docker Desktop shows **Engine running** in the bottom-left corner.
 
-Verify all 4 tools work:
+#### 0.3 Install Git, `make`, `curl`, `uv`, Python 3.11, and Node.js 20+ (Inside Ubuntu WSL2)
+Open your **Ubuntu (WSL2)** terminal and run:
+
+```bash
+# 1. Update apt and install basic build tools + git + make
+sudo apt-get update && sudo apt-get install -y git make curl unzip ca-certificates
+
+# 2. Prevent Windows CRLF line-ending issues in Git
+git config --global core.autocrlf input
+
+# 3. Install uv (fast Python package & virtualenv manager) and Python 3.11
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source ~/.local/bin/env 2>/dev/null || export PATH="$HOME/.local/bin:$PATH"
+uv python install 3.11
+
+# 4. Install Node.js 20 LTS (needed for the Vite + React reference frontend)
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt-get install -y nodejs
+```
+
+Verify every tool works in your **Ubuntu (WSL2)** terminal:
 ```bash
 git --version          # e.g. git version 2.4x.x
-python3 --version      # e.g. Python 3.11.x (or 3.12.x)
+make --version         # GNU Make 4.x
 uv --version           # e.g. uv 0.5.x
-node --version         # e.g. v20.x.x (or v22.x.x)
+node --version         # e.g. v20.x.x
 npm --version          # e.g. 10.x.x
+docker --version       # Docker version 2x.x
+docker compose version # Docker Compose version v2.x
 ```
 
-> **What is `uv`?** `uv` is a modern Python package and virtual environment manager written in Rust. It replaces `pip` + `venv` and installs dependencies 10–50× faster.
-
-#### 0.3 Install & Start Docker Desktop
-1. Download and install **Docker Desktop for Mac** (Apple Silicon or Intel): https://www.docker.com/products/docker-desktop/ (or `brew install --cask docker`).
-2. **Open the Docker Desktop app** from Applications and wait until the whale icon in your top menu bar says **Engine running**.
-3. Verify Docker in your terminal:
-```bash
-docker --version
-docker compose version
-```
+> **What is `uv`?** `uv` replaces `pip` + `venv` + `pyenv`. It installs Python 3.11 and project packages 10–50× faster than `pip`.
 
 ---
 
-### Step 1: Clone the Repository (or Pull Latest)
+### Step 1: Clone the Repository Inside WSL2 (Important!)
 
-- **If you are starting on a fresh machine**, clone the repo and `cd` into it:
+> **Windows Performance Rule:** Always clone inside your WSL2 Linux home directory (`~/projects/`), **NOT** under `/mnt/c/...`. Running Postgres, `uv`, or Vite inside `/mnt/c/` is 5–10× slower and causes file-permission bugs.
+
 ```bash
-cd ~/Documents/Projects   # or wherever you keep code
+mkdir -p ~/projects && cd ~/projects
 git clone https://github.com/TuanAnhBui/ai-workbench.git
 cd ai-workbench
+git status
 ```
 
-- **If you already have `/Users/tuanbui/Documents/Projects/ai-workbench` open**, just `cd` into it and confirm you're on `main`:
-```bash
-cd /Users/tuanbui/Documents/Projects/ai-workbench
-git status
-git pull origin main
-```
+*(If your Windows devbox already has the repo cloned in WSL2, just `cd` into it and run `git pull origin main`.)*
 
 ---
 
@@ -481,8 +489,9 @@ git push origin main
 
 ---
 
-## 5. Common Setup Troubleshooting (Quick Fixes)
-- **`Cannot connect to the Docker daemon`:** Docker Desktop isn't running yet. Open the Docker Desktop app and wait for "Engine running".
-- **`port is already allocated` (5432, 6379, or 8080):** Another local Postgres/Redis/app is using that port. Stop the conflicting local service (`brew services stop postgresql@16` / `redis`) or change the host port in `infra/docker-compose.yml` + `.env`.
+## 5. Common Windows / WSL2 Troubleshooting (Quick Fixes)
+- **`docker: command not found` or `Cannot connect to the Docker daemon` inside WSL2:** Open **Docker Desktop for Windows** → **Settings → Resources → WSL Integration** → enable **Ubuntu** → **Apply & Restart**.
+- **`port is already allocated` (5432, 6379, or 8080):** Another Windows or WSL service is using that port. Check in PowerShell with `netstat -ano | findstr :5432` or change the host port in `infra/docker-compose.yml` + `.env`.
 - **`Makefile: *** missing separator. Stop.`:** Spaces were pasted instead of a TAB in `Makefile`. Re-run Step 7's `cat << 'EOF' > Makefile` command.
-- **`uv: command not found` after `brew install uv`:** Run `exec zsh` (or open a new terminal tab) so your shell reloads `PATH`.
+- **`uv: command not found` after installing `uv`:** Run `source ~/.local/bin/env` (or close and reopen your Ubuntu WSL2 terminal) so `PATH` reloads.
+- **Slow `uv` / `npm` / Docker mounts:** Make sure your repo is cloned under `~/projects/ai-workbench` inside WSL2, **not** `/mnt/c/...`.
