@@ -1,16 +1,16 @@
-# Day 10 — Immutable Tool Schema Registry (`v1`/`v2` + HTTP/MCP Adapters)
+# Day 10 — Immutable Tool Schema Registry (`v1`/`v2`, `global`/`tenant` Scope & HTTP/MCP Adapters)
 
 - **Time Budget:** 2 hours (15m Architect / 60m Build / 45m Break & Verify)
 - **Morning Study Bridge:**
   - **YouTube (15m):** ByteByteGo — *JSON vs Protobuf vs Avro*
   - **EPUB:** *DDIA Ch. 5: Encoding and Evolution* (Forward/backward compatibility; never mutating live schemas in place).
-- **Goal:** Build a versioned, immutable `ToolRegistry` supporting `python_builtin`, `python_sandbox`, `http_api`, and `mcp_tool` adapters, pin exact tool versions in saved workflows, and ship a schema compatibility checker.
+- **Goal:** Build a versioned, immutable `ToolRegistry` supporting `python_builtin`, `python_sandbox`, `http_api`, and `mcp_tool` adapters plus `scope: "global" | "tenant"` (SaaS-ready platform catalog + private tenant tools), pin exact tool versions in saved workflows, and ship a schema compatibility checker.
 - **Best Practice & Placement Note:** Store only secret *reference names* (e.g., `ENV:ERP_API_TOKEN`) inside `connection_config_json`—never raw secrets in Postgres. Put compatibility logic in `services/tool_registry.py` with a thin CLI wrapper in `scripts/check_tool_compat.py` for CI pipelines.
 
 > *Progressive Detail Note: Enrich exact SQL/payload details right after Day 7 based on your live codebase.*
 
 ## Exact Files to Create / Modify
-- `services/workbench-api/src/workbench_api/db/models.py` + Alembic migration — `ToolDefinition(id, tenant_id, name, version, execution_mode, status, input_schema_json, output_schema_json, connection_config_json, code_or_handler, created_at)` with `UNIQUE(tenant_id, name, version)`.
+- `services/workbench-api/src/workbench_api/db/models.py` + Alembic migration — `ToolDefinition(id, tenant_id, scope, name, version, execution_mode, status, input_schema_json, output_schema_json, connection_config_json, code_or_handler, created_at)` (`scope` ∈ `global | tenant`) with `UNIQUE(tenant_id, name, version)`.
 - `services/workbench-api/src/workbench_api/schemas/tools.py` — `ToolVersionCreate`, `ToolResponse`, `CompatCheckResponse`.
 - `services/workbench-api/src/workbench_api/services/tool_registry.py` — immutable registry (`409 Conflict` on mutating `APPROVED` versions), `ToolAdapter` protocol (`PythonBuiltinAdapter` + `HttpOrMcpAdapter` stub tested against a local mock endpoint), seeds all 6 built-in tools (including `web_search`) as `v1` `APPROVED`, and `check_schema_compatibility`.
 - `services/workbench-api/src/workbench_api/schemas/workflow.py` & `services/executor.py` — pin and resolve exact `(tool_name, tool_version)`.

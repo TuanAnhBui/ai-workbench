@@ -7,18 +7,21 @@ This document is the shared technical contract for the 21-day build plan:
 
 ---
 
-## 1. Capstone Scenario (Canonical Test Fixture)
+## 1. Capstone Scenario (Canonical Synthetic Clinical Fixture)
 
-To keep all 21 days cohesive—so every day's code and tests build toward one real Day 21 demo—we anchor the entire workbench on one realistic enterprise workflow:
+To keep all 21 days cohesive—so every day's code and tests build toward one real Day 21 demo for your first pilot users (**Clinical Specialists**)—we anchor the workbench on a **100% synthetic (zero real PHI)** clinical workflow:
 
-**Scenario: Monthly Expense & Policy Compliance Auditor**
-1. **Non-tech user (Finance Ops)** uploads two files in chat:
-   - `fixtures/expense_policy_v1.txt` (e.g., max meal \$75, receipt required over \$25, flights >\$800 need VP approval, alcohol non-reimbursable).
-   - `fixtures/expenses_jan.csv` (20 rows of employee expenses with intentional policy violations, duplicates, and missing receipts).
-2. **Chat & Pack:** The user chats over several turns, refines rules mid-conversation (e.g., changes meal cap to \$80 on turn 4), and clicks **Pack Workflow**. The workbench compiles a versioned `WorkflowSpec` (`DRAFT`), separating deterministic steps (`parse_csv`, `calculate_totals`) from LLM steps (`classify_policy_violations`, `draft_audit_summary`).
-3. **Eval Gate:** The system runs deterministic + LLM-judge evals on sample fixtures. Only passing workflows (`schema_errors == 0` and `rubric_score >= 4.0`) can be promoted to `APPROVED`.
-4. **Tool Governance & Sandbox:** When a user needs a custom calculation not in the Approved Tool Registry (e.g., `per_diem_currency_converter`), the agent drafts an `UNAPPROVED` Python tool, tests it inside a locked-down Docker sandbox (`--network=none`, `--read-only`, no secrets), and queues it for a **Developer** to review and promote to `APPROVED`.
-5. **Repeatable Production Execution:** Next month, the user uploads `fixtures/expenses_feb.csv`, selects the Approved Workflow, watches live step-by-step SSE progress, and gets an audited compliance report—safe against worker crashes, double-clicks, and cross-tenant leaks.
+**Scenario: Clinical Specialist Annotation, Guideline & Data Extraction Workbench**
+1. **Clinical Specialist (`user`)** authors a workflow via either of two zero-canvas entry points:
+   - **Chat-to-Workflow:** Uploads `fixtures/clinical_sop_v1.txt` (synthetic clinical annotation & extraction guideline defining required JSON fields: `diagnosis_code`, `medication`, `dosage_mg`, `adverse_event_flag`, `evidence_quote`, and escalation criteria) + `fixtures/clinical_notes_batch1.csv` (15–20 synthetic de-identified clinical notes), chats over several turns refining edge cases, and packs a `WorkflowSpec` (`DRAFT`).
+   - **SOP-to-Workflow (`from-sop`):** Uploads a single SOP/instruction file directly so the agent decomposes it into deterministic + LLM + `human_review` steps and flags `matched_tools` vs. `missing_tools`.
+2. **Eval Gate & SME-First Approval (`sme`):** The system runs deterministic checks (JSON schema validity, required fields, unit/range invariants) + LLM-judge faithfulness scoring (`>= 4.0`). A **Lead Clinical SME (`sme`)** reviews the workflow steps and approves the clinical logic first—so developers never waste time reviewing tools for rejected workflows:
+   - If all referenced tools are already `APPROVED`, the workflow moves immediately `DRAFT` → **`APPROVED`** (fast-path).
+   - If the workflow references any AI-drafted `UNAPPROVED` tool (e.g., `dosage_unit_normalizer` converting `mcg`/`mg`/`g` deterministically), SME approval moves it to **`PENDING_DEV_REVIEW`** and automatically dispatches review requests to developers.
+3. **Developer Sandbox Verification & Tool Promotion (`developer`):** A **Developer (`developer`)** tests each queued `UNAPPROVED` tool inside the locked-down Docker sandbox (`--network=none --read-only`, no secrets) and promotes it to `APPROVED`. Once every referenced tool is promoted, the workflow automatically becomes **`APPROVED`**.
+4. **Repeatable Governed Execution:** Next batch, a Clinical Specialist opens the workflow's dedicated app view (`/workflows/:slug`), uploads `fixtures/clinical_notes_batch2.csv`, watches live SSE progress, pauses for **`sme` intermediate review** if a severe adverse event is flagged, and exports standardized structured output (`json`/`csv`/`markdown`) with a full clinical chain-of-custody audit trail `(triggering_user, workflow_version, approving_sme, tool_version, approving_developer)`.
+
+> **Local Dev Privacy Rule:** All local fixtures in `fixtures/` MUST be **100% synthetic fake data (zero real patient PHI)**. HIPAA/PHI production hardening (zero-retention Azure OpenAI BAA endpoints, Postgres RLS, SSO, encryption) is documented in the Day 21 RFC.
 
 ---
 
@@ -39,9 +42,9 @@ To keep all 21 days cohesive—so every day's code and tests build toward one re
 ## 3. Architectural Guardrails & AKS / Enterprise Integration Seams
 
 1. **Docker Compose from Day 0 (`infra/docker-compose.yml`):** Postgres 16 (`pgvector`) and Redis 7 boot on Day 0. You unlock features incrementally (relational tables Day 1 → `pgvector`/`tsvector` Day 6 → Redis rate limit/cache/streams Days 13–19) without throwing away SQLite code.
-2. **Pluggable `IdentityProvider` (`auth/provider.py`) from Day 1:** Every request resolves `IdentityContext(tenant_id, user_id, role)` via a single dependency (`AUTH_MODE=header` reads `X-Tenant-Id`, `X-User-Id`, `X-User-Role`; `AUTH_MODE=jwt` swaps in corporate SSO/OIDC later without touching routers).
+2. **Pluggable `IdentityProvider` (`auth/provider.py`) & 4-Role Governance (`user`, `sme`, `developer`, `admin`):** Every request resolves `IdentityContext(tenant_id, user_id, role)` via a single dependency (`AUTH_MODE=header` reads `X-Tenant-Id`, `X-User-Id`, `X-User-Role`; `AUTH_MODE=jwt` swaps in corporate SSO/OIDC later without touching routers). Approval follows the **SME-First → Dev-Tool-Review** state machine (`DRAFT` → `PENDING_DEV_REVIEW` → `APPROVED`).
 3. **Strict 4-Layer Separation:** `routers/` (HTTP/SSE) → `services/` (business logic) → `db/models.py` (storage), with API payloads isolated in `schemas/`.
-4. **Pluggable Tool Adapters (Internal APIs, MCP & External Web Search):** `ToolDefinition` (Day 10) supports `execution_mode: "python_builtin" | "python_sandbox" | "http_api" | "mcp_tool"` behind a uniform `ToolAdapter` interface, storing only secret *reference names* (never raw secrets in Postgres). Includes an approved `web_search` tool (Day 7) with PII-scrubbed outbound queries (Day 17), while unapproved tools remain strictly `--network=none`.
+4. **Pluggable Tool Adapters & SaaS-Aligned Seams:** `ToolDefinition` (Day 10) supports `execution_mode: "python_builtin" | "python_sandbox" | "http_api" | "mcp_tool"` and `scope: "global" | "tenant"` behind a uniform `ToolAdapter` interface, storing only secret *reference names* (never raw secrets in Postgres). Includes an approved `web_search` tool (Day 7) with PII/PHI-scrubbed outbound queries (Day 17), while unapproved tools remain strictly `--network=none`. Day 13 drives rate limits & usage metering from a lightweight `TenantPlan` config (`starter | pro | enterprise`)—no billing code in v1, 100% ready for SaaS v2.
 5. **AKS-Ready Runtime Seams:**
    - **Stateless API + Separate Worker (`workbench-worker`, Day 18):** Same container image, two AKS Deployments (`workbench-api` scaled on HTTP RPS; `workbench-worker` scaled on queue depth via KEDA).
    - **Sandbox Abstraction (`SandboxRunner`, Day 16):** `DockerSandboxRunner` locally → swap to **Azure Container Apps Dynamic Sessions** or ephemeral K8s gVisor/Kata Jobs on AKS (never mount `docker.sock` in AKS pods).

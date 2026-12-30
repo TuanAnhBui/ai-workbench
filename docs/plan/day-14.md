@@ -17,7 +17,7 @@
 
 ## Success Criteria & Verification Test
 - [ ] Classification tasks route to `LLM_FAST_MODEL` while packing/synthesis routes to `LLM_STRONG_MODEL`.
-- [ ] **Verification Test (Cache Hit Proof):** Run the same Approved Workflow twice on identical input (`expenses_feb.csv`); assert Run 1 has `cache_hit == False` and Run 2 has `cache_hit == True`, near-zero LLM latency (`< 20ms`), and `\$0` incremental cost.
+- [ ] **Verification Test (Cache Hit Proof):** Run the same Approved Workflow twice on identical input (`clinical_notes_batch2.csv`); assert Run 1 has `cache_hit == False` and Run 2 has `cache_hit == True`, near-zero LLM latency (`< 20ms`), and `\$0` incremental cost.
 - [ ] **Week 2 Milestone:** *(After today, enrich `day-15.md` – `day-21.md` to match your live codebase!)*
 
 ## 15-Min Architect Notes & Day-End Reflection

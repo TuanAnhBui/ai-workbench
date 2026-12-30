@@ -21,11 +21,11 @@ ai-workbench/
 │   ├── workflow_spec.schema.json       # Exported Pydantic JSON Schema for WorkflowSpec
 │   └── events.schema.json              # Event envelope schema (Redis Streams / future Kafka)
 │
-├── fixtures/                           # Canonical test datasets (Expense Policy + CSVs)
-│   ├── expense_policy_v1.txt
-│   ├── expense_policy_v2.txt
-│   ├── expenses_jan.csv
-│   ├── expenses_feb.csv
+├── fixtures/                           # Synthetic clinical datasets (100% fake, zero real PHI)
+│   ├── clinical_sop_v1.txt
+│   ├── clinical_sop_v2.txt
+│   ├── clinical_notes_batch1.csv
+│   ├── clinical_notes_batch2.csv
 │   ├── eval_cases.json
 │   └── malicious_tool.py
 │

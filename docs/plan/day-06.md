@@ -10,13 +10,13 @@
 
 ## 1. Best Practices & "Why" Notes
 - **Always Pre-Filter in SQL, Never Post-Filter in Python:** Filter `WHERE tenant_id = :t AND is_active = true` *inside* both the vector CTE and full-text CTE before `LIMIT 20`. Post-filtering in Python wastes recall and risks leaking retired or cross-tenant policy chunks.
-- **Why Hybrid (BM25 + Vector + RRF):** Pure vector search misses exact policy IDs (`POL-402`), vendor names, and dollar figures; pure BM25 misses paraphrased questions ("food limit" vs. "meal reimbursement cap"). RRF (`1 / (60 + rank)`) combines both without fragile score normalization.
+- **Why Hybrid (BM25 + Vector + RRF):** Pure vector search misses exact clinical codes (`ICD-10`, drug names, dosage units); pure BM25 misses paraphrased questions ("side effect threshold" vs. "adverse event escalation"). RRF (`1 / (60 + rank)`) combines both without fragile score normalization.
 - **Deterministic Mock Embeddings:** When `LLM_MOCK_MODE=true`, generate deterministic unit-normalized 1536-d vectors from token hashes so `pgvector` HNSW cosine queries run for real in `pytest` at zero cost!
 
 ---
 
 ## 2. Exact Files to Create / Modify
-- `fixtures/expense_policy_v2.txt` — Updated policy raising meal cap to `\$100`.
+- `fixtures/clinical_sop_v2.txt` — Updated synthetic clinical guideline raising dosage escalation threshold to `600mg` and retiring `v1`.
 - `services/workbench-api/src/workbench_api/db/models.py` + Alembic migration — `CREATE EXTENSION IF NOT EXISTS vector;`, `DocumentChunk` table + `GIN` index on `search_vector` + `HNSW` index on `embedding`.
 - `services/workbench-api/src/workbench_api/schemas/rag.py` — `RagSearchRequest`, `RagChunkHit`, `RagSearchResponse`.
 - `services/workbench-api/src/workbench_api/services/rag.py` — `chunk_text` (400 tokens / 50 overlap), `embed_texts`, `ingest_document`, `hybrid_search` (RRF), `retire_document`.
@@ -33,14 +33,14 @@
 
 ### Endpoints
 - `POST /api/v1/workbench/rag/search`:
-  - Request: `{"query": "meal reimbursement limit", "department": "finance", "top_k": 5}`
+  - Request: `{"query": "high dosage escalation threshold", "department": "clinical_ops", "top_k": 5}`
   - Response: `{"hits": [{"chunk_id": "...", "document_id": "...", "content": "...", "rrf_score": 0.032, "vector_rank": 1, "bm25_rank": 1}]}`
 - `PATCH /api/v1/workbench/documents/{doc_id}/retire` → sets `uploaded_files.is_active = false` and `document_chunks.is_active = false` atomically.
 
 ---
 
 ## 4. Step-by-Step Build Checklist
-- [ ] Create `fixtures/expense_policy_v2.txt`.
+- [ ] Create `fixtures/clinical_sop_v2.txt`.
 - [ ] Write Alembic migration enabling `vector` extension and creating `document_chunks` with `GIN` + `HNSW` indexes (`make migrate`).
 - [ ] Implement `services/rag.py` (chunking, embeddings, SQL RRF `hybrid_search`, `retire_document`).
 - [ ] Hook `ingest_document` into file upload in `services/chat.py` and expose `/rag/search` + `/documents/{id}/retire`.
@@ -51,7 +51,7 @@
 ## 5. Success Criteria & Verification Tests
 - [ ] Uploading a policy doc automatically populates `document_chunks` with both `embedding` and `search_vector`.
 - [ ] Hybrid search retrieves both exact policy codes (BM25) and semantic paraphrases (vector).
-- [ ] **Verification Test (Retired Policy Isolation):** Upload `expense_policy_v1.txt`, call `PATCH /documents/{v1_id}/retire`, upload `expense_policy_v2.txt`, search `"meal reimbursement limit"`, and assert **zero** returned chunks come from `v1` and top chunk reflects `v2` (`\$100`).
+- [ ] **Verification Test (Retired Guideline Isolation):** Upload `clinical_sop_v1.txt`, call `PATCH /documents/{v1_id}/retire`, upload `clinical_sop_v2.txt`, search `"high dosage escalation threshold"`, and assert **zero** returned chunks come from `v1` and top chunk reflects `v2` (`600mg`).
 - [ ] **Manual Check:**
   ```bash
   docker exec -it workbench-postgres psql -U workbench -d workbench -c "\d document_chunks"

@@ -9,14 +9,14 @@
 ---
 
 ## 1. Best Practices & "Why" Notes
-- **Deterministic Checks First, LLM Judge Second:** Schema validity, required columns, and numeric invariants (`flagged_total <= grand_total`) are fast, free, and 100% reproducible. Use the LLM judge only for subjective faithfulness to uploaded policy guidelines.
+- **Deterministic Checks First, LLM Judge Second:** Schema validity, required clinical fields (`diagnosis_code`, `dosage_mg`, `evidence_quote`), and numeric invariants (`severe_adverse_events <= total_notes`, non-negative dosages) are fast, free, and 100% reproducible. Use the LLM judge for faithfulness to the uploaded clinical SOP.
 - **Immutable `EvalReport` Rows:** Never overwrite an old eval report. Storing each run as an append-only snapshot lets Day 5's Approval Gate pin `approved_eval_report_id` for full auditability.
 - **Service Decoupling:** Keep `services/evals.py` free of FastAPI request objects so it can later run inside CI/CD or nightly batch evals.
 
 ---
 
 ## 2. Exact Files to Create / Modify
-- `fixtures/eval_cases.json` — 3 sample expense test cases with expected deterministic assertions (row counts, expected flagged count, numeric bounds).
+- `fixtures/eval_cases.json` — 3 synthetic clinical note test cases with expected deterministic assertions (note count, required fields, non-empty `evidence_quote`, expected adverse event count).
 - `services/workbench-api/src/workbench_api/db/models.py` + Alembic migration — `EvalReport`.
 - `services/workbench-api/src/workbench_api/schemas/evals.py` — `EvalCaseResult`, `EvalReportResponse`.
 - `services/workbench-api/src/workbench_api/services/evals.py` — `DeterministicEvaluator`, `LLMJudgeEvaluator`, `EvalRunner`.
@@ -41,11 +41,11 @@
   "passed": true,
   "cases": [
     {
-      "case_id": "case_01_meal_cap",
+      "case_id": "case_01_adverse_event_dosage",
       "schema_valid": true,
       "deterministic_errors": [],
       "rubric_score": 4.6,
-      "rationale": "All 3 policy violations correctly flagged with accurate totals."
+      "rationale": "All 3 clinical annotations match SOP criteria with verbatim evidence quotes."
     }
   ]
 }
@@ -66,7 +66,7 @@
 
 ## 5. Success Criteria & Verification Tests
 - [ ] `POST /api/v1/workbench/workflows/{id}/eval` persists an immutable `EvalReport` with per-case details.
-- [ ] **Verification Test (Intentional Break):** Mutate a workflow's prompt/output to omit a required output field (e.g., `violation_reason`) or violate `flagged_total <= grand_total`; assert `DeterministicEvaluator` fails deterministically with `schema_errors >= 1` and `passed == False`.
+- [ ] **Verification Test (Intentional Break):** Mutate a workflow's prompt/output to omit a required clinical field (e.g., `evidence_quote`) or violate `severe_adverse_events <= total_notes`; assert `DeterministicEvaluator` fails deterministically with `schema_errors >= 1` and `passed == False`.
 - [ ] **Manual Check:**
   ```bash
   docker exec -it workbench-postgres psql -U workbench -d workbench -c "SELECT id, schema_errors, rubric_score, passed FROM eval_reports ORDER BY created_at DESC LIMIT 5;"

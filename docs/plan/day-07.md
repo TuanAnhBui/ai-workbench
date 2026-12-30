@@ -4,7 +4,7 @@
 - **Morning Study Bridge:**
   - **YouTube (15m):** Anthropic — *Building Effective Agents* & ByteByteGo — *RAG Architecture Explained*
   - **EPUB:** *AI Engineering Ch. 5–6: Prompt Engineering, RAG & Agents* + **Capstone Drill 3** (polyglot data models; RAG vs. stuffing 100-page PDFs; preventing tool-selection confusion and runaway agent loops).
-- **Goal:** Execute an `APPROVED` workflow on new data (`expenses_feb.csv`) using a top-K `ToolRetriever`, declarative `StepCondition` (`if/else`) evaluation, 6 typed Approved Tools (including internal `search_docs` and external `web_search`), and a strict `max_steps=8` budget.
+- **Goal:** Execute an `APPROVED` workflow on new data (`clinical_notes_batch2.csv`) using a top-K `ToolRetriever`, declarative `StepCondition` (`if/else`) evaluation, 6 typed Approved Tools (including internal `search_docs`, external `web_search`, and multi-format `format_report` supporting `json | csv | markdown`), and a strict `max_steps=8` budget.
 
 ---
 
@@ -16,19 +16,19 @@
 ---
 
 ## 2. Exact Files to Create / Modify
-- `fixtures/expenses_feb.csv` — New month's expense CSV for repeatable production execution.
+- `fixtures/clinical_notes_batch2.csv` — New batch of synthetic clinical notes for repeatable production execution.
 - `services/workbench-api/src/workbench_api/tools/builtin.py` — 6 typed Approved Tools:
   1. `parse_csv` (deterministic CSV parser)
-  2. `search_docs` (Day 6 Hybrid RAG over active internal policy docs)
-  3. `web_search` (external internet search — e.g., current IRS per-diem/FX rates; pluggable provider + mock mode)
-  4. `calculate_totals` (deterministic Python aggregation)
-  5. `flag_violations` (rule-based + structured flagging)
-  6. `format_report` (structured JSON + Markdown report)
+  2. `search_docs` (Day 6 Hybrid RAG over active internal clinical guidelines)
+  3. `web_search` (external internet/literature reference search via pluggable Tavily/Serper/Bing API + deterministic mock mode)
+  4. `calculate_totals` (deterministic Python counts & summary stats by diagnosis/severity)
+  5. `flag_violations` (rule-based clinical criteria & adverse-event flagging)
+  6. `format_report` (standardized structured export supporting `output_format: "json" | "csv" | "markdown"`)
 - `services/workbench-api/src/workbench_api/db/models.py` + Alembic migration — `WorkflowRun`.
 - `services/workbench-api/src/workbench_api/schemas/runs.py` — `RunCreateRequest`, `RunResponse`.
 - `services/workbench-api/src/workbench_api/services/executor.py` — `ToolRetriever`, declarative `evaluate_condition(StepCondition, state)`, and `WorkflowExecutor` (`max_steps=8` + Day 4 `StepTimer`).
 - `services/workbench-api/src/workbench_api/routers/runs.py` — `POST /api/v1/workbench/workflows/{id}/run` & `GET /api/v1/workbench/runs/{run_id}`.
-- `apps/workbench-web/src/pages/WorkflowRunner.tsx` — Select Approved Workflow, upload `expenses_feb.csv`, click **Run**, inspect output + tool trace.
+- `apps/workbench-web/src/pages/WorkflowRunner.tsx` — Select Approved Workflow, upload `clinical_notes_batch2.csv`, click **Run**, inspect structured output (`json`/`csv`/`markdown`) + tool trace.
 - `services/workbench-api/tests/test_day_07.py`.
 
 ---
@@ -39,13 +39,13 @@
 `id (UUID PK)`, `tenant_id (TEXT NOT NULL IDX)`, `workflow_id (UUID FK)`, `workflow_version_id (UUID FK)`, `status (TEXT: PENDING|RUNNING|COMPLETED|FAILED|AWAITING_REVIEW)`, `input_file_id (UUID NULL)`, `output_json (JSONB NULL)`, `step_count (INT DEFAULT 0)`, `error_message (TEXT NULL)`, `created_at (TIMESTAMPTZ)`
 
 ### Endpoints
-- `POST /api/v1/workbench/workflows/{workflow_id}/run` → rejects `DRAFT` workflows with `400`; executes `APPROVED` workflow and returns `RunResponse` (`201`).
+- `POST /api/v1/workbench/workflows/{workflow_id}/run` → rejects `DRAFT` and `PENDING_DEV_REVIEW` workflows with `400`; executes `APPROVED` workflow and returns `RunResponse` (`201`).
 - `GET /api/v1/workbench/runs/{run_id}` → returns full run status, `step_count`, `output_json`, and recorded step traces.
 
 ---
 
 ## 4. Step-by-Step Build Checklist
-- [ ] Create `fixtures/expenses_feb.csv`.
+- [ ] Create `fixtures/clinical_notes_batch2.csv`.
 - [ ] Implement all 6 typed tools in `tools/builtin.py` (including `web_search` with mock mode).
 - [ ] Add `workflow_runs` migration (`make migrate`).
 - [ ] Implement `ToolRetriever`, `evaluate_condition`, and `WorkflowExecutor` (`max_steps=8`, `StepTimer`).
@@ -55,8 +55,8 @@
 ---
 
 ## 5. Success Criteria & Verification Tests
-- [ ] Attempting to run a `DRAFT` workflow returns HTTP `400`.
-- [ ] Running an `APPROVED` workflow on `expenses_feb.csv` evaluates `StepCondition`, executes deterministic + LLM steps (including `search_docs` and `web_search`), and produces a valid compliance report.
+- [ ] Attempting to run a `DRAFT` or `PENDING_DEV_REVIEW` workflow returns HTTP `400`.
+- [ ] Running an `APPROVED` workflow on `clinical_notes_batch2.csv` evaluates `StepCondition`, executes deterministic + LLM steps (including `search_docs` and `web_search`), and produces valid standardized output (`json`/`csv`/`markdown`).
 - [ ] **Verification Test (Infinite Loop Guard):** Trigger a looping mock LLM that keeps calling `search_docs` forever; confirm executor halts cleanly at `step_count == 8` with `status == "FAILED"` and `error_message` containing `MAX_STEPS_EXCEEDED`.
 - [ ] **Week 1 Milestone:** Full browser flow works end-to-end: Upload → Chat → Pack → Eval → Approve → Run on new CSV. *(After today, enrich `day-08.md` – `day-14.md` to match your live codebase!)*
 
