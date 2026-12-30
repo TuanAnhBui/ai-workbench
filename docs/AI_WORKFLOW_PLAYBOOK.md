@@ -14,7 +14,7 @@ Think of yourself as the **Staff Architect & QA Breaker**, and the coding assist
 | :--- | :--- | :--- | :--- | :--- |
 | **0. Learn** | Morning | **You (100% Manual)** | Watch the 15–20m YouTube primer + listen to the EPUB chapter & Capstone Drill. | Builds your mental model before touching code. |
 | **1. Architect** | 15 min | **You (Manual — No Code Gen)** | Fill out the **Daily Design Spec** (Template 1 below): data flow, exact schema/API fields, 2–3 failure modes, and the exact failure test you want to prove. *(Optional: use `/grill-me` so the AI quizzes your design instead of designing for you.)* | If the AI designs the architecture, you won't retain DDIA/AI Eng. A crisp 15-line spec also cuts AI hallucinations by ~80%. |
-| **2. Plan & Build** | 60 min | **AI Builds, You Steer & Review** | Feed your spec + `docs/plan/week-X.md` using **Template 2**. Require a file-by-file plan first (`/plan`), then let the AI write boilerplate, Alembic migrations, endpoints, React UI slices, and `pytest` scaffolding. **You manually review critical logic** (SQL queries, concurrency locks, Docker flags, guardrails). | Maximizes coding speed on boilerplate while keeping you in control of every architectural guarantee. |
+| **2. Plan & Build** | 60 min | **AI Builds, You Steer & Review** | Feed `docs/plan/day-XX.md` (with your 15-min Architect Notes filled in) using **Template 2**. Require a file-by-file plan first (`/plan`), then let the AI write boilerplate, Alembic migrations, endpoints, React UI slices, and `pytest` scaffolding. **You manually review critical logic** (SQL queries, concurrency locks, Docker flags, guardrails). | Maximizes coding speed on boilerplate while keeping you in control of every architectural guarantee. |
 | **3. Break & Verify** | 45 min | **You Lead, AI Assists** | Run `pytest`, then **manually break the system**: inspect Postgres tables (`psql`), inspect Redis keys (`redis-cli`), hit `/docs` Swagger UI, kill a worker mid-run, test cross-tenant `curl`, or run the malicious sandbox script. Finish with a 3-bullet learning log. | Proves the concept actually works—and catches the #1 AI coding bug: *tests that mock away the thing they're supposed to prove*. |
 
 ### High-Touch Manual Review Days (Never Rubber-Stamp the Diff!)
@@ -62,8 +62,7 @@ We are building Day XX of the AI Workbench.
 Read these files first:
 1. AGENTS.md
 2. docs/ARCHITECTURE.md
-3. docs/plan/week-<1|2|3>.md (Day XX section only)
-4. docs/daily-specs/day-XX.md (my manual design spec)
+3. docs/plan/day-XX.md (today's full worksheet + my manual 15-Min Architect Notes at the bottom)
 
 Instructions:
 - Phase 1 (Plan Only): Propose the exact files you will create/edit, DB migration changes, API schemas, and how the Verification Test will prove the guarantee WITHOUT mocking away the core mechanism. Stop and wait for my approval.
@@ -132,8 +131,8 @@ We have placed [AGENTS.md](../AGENTS.md) in the repo root. Coding assistants aut
 
 ### C. Custom Project Skills You Can Add Later (Optional Level-Up)
 Once you finish Week 1 (around Day 7), you'll notice repetitive workflows. That's the ideal time to create 2 lightweight custom skills (or ask the assistant to create them for you):
-1. **`day-kickoff` skill:** Automatically loads `AGENTS.md` + today's `week-X.md` + `docs/daily-specs/day-XX.md`, runs the previous day's `pytest` suite to confirm a clean baseline, and enters planning mode.
-2. **`day-verify` skill:** Runs `make test` (`services/workbench-api/tests/`), checks `git diff` for missing `tenant_id` filters, exports updated `contracts/openapi.json` via `make openapi`, and checks off completed items in `docs/plan/week-X.md`.
+1. **`day-kickoff` skill:** Automatically loads `AGENTS.md` + `docs/plan/day-XX.md`, runs the previous day's `pytest` suite to confirm a clean baseline, and enters planning mode.
+2. **`day-verify` skill:** Runs `make test` (`services/workbench-api/tests/`), checks `git diff` for missing `tenant_id` filters, exports updated `contracts/openapi.json` via `make openapi`, and checks off completed items in `docs/plan/day-XX.md` and `docs/plan/README.md`.
 
 ---
 

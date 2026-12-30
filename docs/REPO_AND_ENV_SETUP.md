@@ -68,7 +68,7 @@ ai-workbench/
     ├── LEARNING_LOG.md                 # Your daily 3-bullet notes (feeds Day 21 RFC)
     ├── RFC_AI_WORKBENCH.md             # Day 21 deliverable (2-page Architecture RFC)
     ├── daily-specs/                    # Your manual 15-min specs (day-01.md ... day-21.md)
-    └── plan/                           # week-1.md, week-2.md, week-3.md
+    └── plan/                           # README.md tracker + day-01.md ... day-21.md
 ```
 
 ---

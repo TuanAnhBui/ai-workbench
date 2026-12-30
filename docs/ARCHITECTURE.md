@@ -3,9 +3,7 @@
 This document is the shared technical contract for the 21-day build plan:
 - [Day 0: Repo Structure & Environment Setup](REPO_AND_ENV_SETUP.md)
 - [Daily Human + Coding Assistant Playbook](AI_WORKFLOW_PLAYBOOK.md)
-- [Week 1 (Days 1–7): Core Workbench, Eval Gate, Hybrid RAG & Agent Loop](plan/week-1.md)
-- [Week 2 (Days 8–14): Trace Split, Versioning, Scale & Model Gateway](plan/week-2.md)
-- [Week 3 (Days 15–21): Concurrency, Docker Sandbox, Durability, Streams & Demo](plan/week-3.md)
+- [21-Day Master Build Tracker & Daily Plans (`day-01.md` … `day-21.md`)](plan/README.md)
 
 ---
 
@@ -94,7 +92,7 @@ ai-workbench/
     ├── LEARNING_LOG.md
     ├── RFC_AI_WORKBENCH.md
     ├── daily-specs/
-    └── plan/{week-1.md, week-2.md, week-3.md}
+    └── plan/{README.md, day-01.md ... day-21.md}
 ```
 
 ---
@@ -102,6 +100,6 @@ ai-workbench/
 ## 5. Daily Operating Rhythm (2 Hours / Day)
 
 1. **Morning (15–20 min):** Watch the video in the YouTube companion list, then listen to the day's EPUB chapter + drill.
-2. **Architect (15 min, no AI):** Read today's section in `docs/plan/week-X.md` and write `docs/daily-specs/day-XX.md`.
+2. **Architect (15 min, no AI):** Read today's worksheet `docs/plan/day-XX.md` and fill in its **15-Min Architect Notes** section (or `docs/daily-specs/day-XX.md`).
 3. **Build (60 min, with coding assistant):** Use Template 2 from [AI_WORKFLOW_PLAYBOOK.md](AI_WORKFLOW_PLAYBOOK.md) — plan first, implement exact files, run `make test`.
 4. **Break & Verify (45 min):** Run today's intentional **Failure / Verification Test**, inspect Postgres/Redis directly, and log 3 bullets in `docs/LEARNING_LOG.md`.
