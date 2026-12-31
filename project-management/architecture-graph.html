@@ -67,6 +67,7 @@
     .btn:hover { border-color: var(--primary); }
     .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn.green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn.sm { padding: 4px 8px; font-size: 11.5px; }
 
     .toolbar {
       background: var(--surface); border-bottom: 1px solid var(--border);
@@ -82,15 +83,34 @@
     }
 
     .workspace {
-      display: grid; grid-template-columns: minmax(0, 1fr) 335px; gap: 14px;
-      padding: 14px 18px 28px; max-width: 1840px; margin: 0 auto; align-items: start;
+      display: grid; grid-template-columns: minmax(0, 1fr) 355px; gap: 14px;
+      padding: 14px 18px 28px; max-width: 1880px; margin: 0 auto; align-items: start;
+      transition: grid-template-columns 0.18s ease;
     }
+    .workspace.inspector-hidden { grid-template-columns: minmax(0, 1fr); max-width: 100%; }
+    .workspace.inspector-hidden .inspector { display: none; }
     @media (max-width: 1120px) { .workspace { grid-template-columns: 1fr; } }
 
     .canvas-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden;
+      overflow: hidden; display: flex; flex-direction: column;
     }
+    /* Full-screen mode (supports both native Fullscreen API and CSS viewport fallback) */
+    .canvas-card.pseudo-fullscreen {
+      position: fixed; inset: 0; z-index: 9999; width: 100vw; height: 100vh;
+      border-radius: 0; border: none;
+    }
+    .canvas-card.pseudo-fullscreen .svg-wrap,
+    .canvas-card:fullscreen .svg-wrap {
+      flex: 1; height: 100%; overflow: auto; padding: 14px;
+    }
+    .canvas-card:fullscreen {
+      border-radius: 0; border: none; background: var(--surface);
+    }
+    .fs-only { display: none; }
+    .canvas-card.pseudo-fullscreen .fs-only,
+    .canvas-card:fullscreen .fs-only { display: inline-flex; }
+
     .canvas-bar {
       padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--surface-2);
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;
@@ -99,14 +119,28 @@
     .crumb:hover { text-decoration: underline; }
     .svg-wrap { width: 100%; overflow: auto; padding: 12px; background: var(--surface); }
     svg { display: block; margin: 0 auto; transform-origin: top center; transition: width 0.15s ease; }
-    .node-group { cursor: pointer; }
-    .node-group:hover .node-rect { stroke-width: 2.5; }
+    .node-group { cursor: pointer; transition: opacity 0.12s ease; }
+    .node-group:hover .node-rect { stroke-width: 2.6; }
+    .edge-group { transition: opacity 0.12s ease; }
 
     .inspector {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px; position: sticky; top: 68px; max-height: calc(100vh - 86px); overflow-y: auto;
+      position: sticky; top: 68px; max-height: calc(100vh - 86px); overflow-y: auto;
     }
-    .inspector h2 { margin: 5px 0 4px; font-size: 15.5px; }
+    .insp-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+      position: sticky; top: 0; z-index: 5;
+    }
+    .insp-tabs { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; background: var(--bg); }
+    .insp-tabs button {
+      border: none; background: transparent; color: var(--muted);
+      padding: 4px 9px; font-size: 11.5px; font-weight: 600;
+    }
+    .insp-tabs button.active { background: var(--primary); color: #fff; }
+    .insp-body { padding: 13px 14px 16px; }
+    .inspector h2 { margin: 6px 0 4px; font-size: 15.5px; }
+
     .badge {
       display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
       border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
@@ -115,11 +149,35 @@
     .badge.amber { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
     .badge.blue { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
     .badge.red { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
     .kv { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border); }
-    .kv h4 { margin: 0 0 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kv h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
     .kv p, .kv div { margin: 0; font-size: 12.5px; line-height: 1.45; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; background: var(--code-bg); color: var(--code-text); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); word-break: break-word; }
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--muted); align-items: center; }
+
+    .jump-link {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+      width: 100%; text-align: left; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 7px; padding: 5px 8px; margin-bottom: 5px; font-size: 12px; color: var(--text);
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .jump-link:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .jump-link small { color: var(--muted); font-size: 11px; flex-shrink: 0; }
+
+    .step-card {
+      width: 100%; text-align: left; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; color: var(--text);
+      display: block; transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .step-card:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .step-card.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.16); }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 50%; background: var(--primary); color: #fff;
+      font-size: 10.5px; font-weight: 700; margin-right: 6px; flex-shrink: 0;
+    }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 9px; font-size: 11.5px; color: var(--muted); align-items: center; }
     .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
 
     @media print {
@@ -135,11 +193,11 @@
   <header class="topbar">
     <div class="brand">
       <h1>Clinical AI Workbench — System Architecture Graph (ADR &amp; Review Board)</h1>
-      <p>Orthogonal routed data flows · Trust boundaries · Hover any box to trace connections · Export crisp SVG or 2× Retina PNG</p>
+      <p>Click any box to inspect ADR details · Hover to trace connections · Shortcuts: <strong>I</strong> = Hide/Show Panel, <strong>F</strong> = Full Screen</p>
     </div>
     <div class="actions">
       <button class="btn primary" onclick="exportSVG()">Export SVG</button>
-      <button class="btn primary" onclick="exportPNG()">Export 2× PNG (Slides)</button>
+      <button class="btn primary" onclick="exportPNG()">Export 2× PNG</button>
       <button class="btn" onclick="window.print()">Print / PDF</button>
       <button class="btn" onclick="toggleTheme()" id="theme-btn">Dark Mode</button>
     </div>
@@ -170,26 +228,42 @@
       <select id="day-select" onchange="setDay(this.value)"></select>
       <span style="font-size:11.5px;font-weight:700;color:var(--muted);margin-left:4px;">SCALE:</span>
       <div class="seg">
-        <button onclick="setScale(-15)">−</button>
-        <button id="scale-readout" onclick="setScale(0)">Fit</button>
-        <button onclick="setScale(15)">+</button>
+        <button onclick="setScale(-15)" title="Zoom out">−</button>
+        <button id="scale-readout" onclick="setScale(0)" title="Reset to Fit">Fit</button>
+        <button onclick="setScale(15)" title="Zoom in">+</button>
       </div>
     </div>
   </section>
 
-  <main class="workspace">
-    <section class="canvas-card">
+  <main class="workspace" id="workspace">
+    <section class="canvas-card" id="canvas-card">
       <div class="canvas-bar">
-        <div id="breadcrumb"></div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+          <div id="breadcrumb"></div>
+          <!-- Quick Zoom Controls visible in Full Screen -->
+          <div class="seg fs-only">
+            <button id="fs-z-L0" onclick="setZoom('L0')">L0</button>
+            <button id="fs-z-L1" onclick="setZoom('L1')">L1</button>
+            <button id="fs-z-L2" onclick="setZoom('L2')">L2</button>
+          </div>
+          <div class="seg fs-only">
+            <button onclick="setScale(-15)">−</button>
+            <button onclick="setScale(0)">Fit</button>
+            <button onclick="setScale(15)">+</button>
+          </div>
+        </div>
+
         <div class="legend">
           <span><span class="sw" style="background:#16a34a"></span>Done</span>
           <span><span class="sw" style="background:#d97706"></span>In Progress</span>
           <span><span class="sw" style="background:#2563eb"></span>Active Flow</span>
           <span><span class="sw" style="background:#dc2626"></span>Zero-Net Sandbox</span>
-          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin-left:4px;">
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
             <input type="checkbox" id="toggle-labels" checked onchange="toggleAllLabels(this.checked)" />
-            Show Edge Labels
+            Labels
           </label>
+          <button class="btn sm" id="toggle-inspector-btn" onclick="toggleInspector()" title="Shortcut: I">Hide Panel ›</button>
+          <button class="btn sm primary" id="fullscreen-btn" onclick="toggleFullScreen()" title="Shortcut: F">⛶ Full Screen</button>
         </div>
       </div>
       <div class="svg-wrap" id="svg-host"></div>
@@ -207,10 +281,75 @@
       flow: 'all',
       day: 'all',
       selected: 'c-gateway',
-      hovered: null,
+      inspectorTab: 'node', // 'node' | 'flow' | 'day'
+      inspectorHidden: false,
+      isFullscreen: false,
       showLabels: true,
       scalePct: 0, // 0 = Fit 100%
       theme: 'light'
+    };
+
+    const DAY_TITLES = {
+      1: 'Service Skeleton, Identity & Chat/Upload API',
+      2: 'Dual Packer: Chat & SOP-to-Workflow (from-sop)',
+      3: 'Eval Harness Foundation (+ Drill 1)',
+      4: 'Latency Percentiles & Observability',
+      5: 'Eval Gate & SME-First Approval (+ Drill 2)',
+      6: 'Multi-Model Postgres & Hybrid RAG',
+      7: 'Bounded Agent Executor + SearXNG web_search (+ Drill 3)',
+      8: 'Control Plane vs. Async Append-Only Trace Store',
+      9: 'Distillation Readiness Classifier (+ Drill 4 + Midpoint Mock)',
+      10: 'Immutable Tool Registry (v1/v2, global/tenant, HTTP/MCP)',
+      11: 'Automated PII-Redacted Dataset Export (+ Drill 5)',
+      12: 'Multi-Tenant Isolation, Primary Reads & v2 RLS Hook',
+      13: 'Tenant Partitioning, Plan Metering & Redis Rate Limits',
+      14: 'Unified Model Gateway, Prefix & Redis Cache (+ Drill 6)',
+      15: 'Optimistic Concurrency & Idempotent Write Tools',
+      16: 'Docker Sandbox, Dev Queue & Tool Promotion (+ Drill 7)',
+      17: 'PHI/PII Guardrails, Monotonic Clocks & SME Review',
+      18: 'Durable Checkpointing, Fencing Tokens & Worker (+ Drill 8)',
+      19: 'Redis Streams, Live SSE Progress & Analytics Consumer',
+      20: 'Users/Roles UI, Clinical Audit Trail, Stream Replay (+ Drill 9)',
+      21: 'End-to-End Clinical Demo & 2-Page Architecture RFC'
+    };
+
+    const FLOW_WALKS = {
+      author: {
+        title: '1. Authoring & SME-First → Dev-Second Governance',
+        summary: 'How a Clinical Specialist turns a chat or SOP into a production workflow without wasting developer time on unapproved ideas.',
+        steps: [
+          { node: 'c-ui-chat', title: 'Specialist uploads SOP or chats', desc: 'Clinical Specialist uploads a guideline SOP or iterates in chat to build a repeatable workflow.' },
+          { node: 'c-auth', title: 'Identity & Tenant Scoping', desc: 'Extracts (tenant_id, user_id, role) via pluggable IdentityProvider (header MVP → Entra ID JWT).' },
+          { node: 'c-packer', title: 'Dual Packer & Tool-Gap Report', desc: 'Compiles strict WorkflowSpec JSON (temp=0) splitting matched_tools vs. missing_tools.' },
+          { node: 'c-eval-gate', title: 'Eval Gate & Lead SME Approval', desc: 'Must pass automated Schema + Math + LLM Judge tests before Lead SME approves clinical logic.' },
+          { node: 'c-registry-occ', title: 'Auto-Queue Missing Tools', desc: 'If all tools are approved → APPROVED immediately. If any custom tool is unapproved → PENDING_DEV_REVIEW.' },
+          { node: 'c-sandbox', title: 'Dev Tests in Zero-Net Docker Cage', desc: 'Developer runs untrusted Python tool inside --network=none --read-only container, then promotes to v1 (auto-approving workflow).' }
+        ]
+      },
+      run: {
+        title: '2. Clinical Execution, Hybrid RAG & PHI Protection',
+        summary: 'How an approved workflow executes safely over clinical inputs while blocking prompt injections and masking PHI before any external call.',
+        steps: [
+          { node: 'c-ui-runner', title: 'Specialist triggers Approved Workflow', desc: 'Selects approved workflow (or future /workflows/:slug page) and submits synthetic clinical input.' },
+          { node: 'c-auth', title: 'RBAC & Redis Rate Limit Check', desc: 'Verifies tenant scope and sliding-window plan quota before admitting execution.' },
+          { node: 'c-executor', title: 'Bounded Executor Loop', desc: 'Runs max_steps=8 with monotonic step budgets, declarative if/else branching, and SME HITL pauses.' },
+          { node: 'c-rag', title: 'Active-Only Hybrid RAG (Postgres)', desc: 'Runs pgvector HNSW + tsvector GIN fused via RRF with mandatory SQL pre-filter is_active=true.' },
+          { node: 'c-gateway', title: 'Model Gateway & PHI Vault', desc: 'Checks Redis exact cache, blocks prompt injections, and masks MRN/SSN/API keys with reversible placeholders.' },
+          { node: 'c-searxng', title: 'PHI-Scrubbed Search & Masked LLM', desc: 'Outbound SearXNG web queries and OpenAI/Azure BAA calls receive only scrubbed text; response is unmasked inside API boundary.' }
+        ]
+      },
+      ops: {
+        title: '3. Durability, Live SSE, Audit & Data Flywheel',
+        summary: 'How the system survives worker crashes without duplicate side effects, streams live progress, and feeds distillation datasets.',
+        steps: [
+          { node: 'c-executor', title: 'Step Checkpoints & Fencing Tokens', desc: 'Every step commits to Postgres run_steps with a monotonic fencing token; zombie workers are rejected.' },
+          { node: 'c-registry-occ', title: 'OCC & Idempotent Write Tools', desc: 'Optimistic concurrency (409 on stale lock) + Idempotency-Key prevent duplicate clinical write actions.' },
+          { node: 'c-redis', title: 'Redis Streams Live SSE Fan-Out', desc: 'Worker XADDs step events; browser streams live progress via fetch() SSE; analytics consumer reads independently.' },
+          { node: 'c-flywheel', title: 'Non-Blocking Trace & Dataset Flywheel', desc: 'Async queue writes JSONL traces off the critical path; CLI exports PII-scrubbed, deduped distillation pairs.' },
+          { node: 'c-pg', title: 'Append-Only Clinical Audit & Replay', desc: 'Every promotion and run writes immutable chain-of-custody AuditLog; Redis 0-0 replay rebuilds analytics views.' },
+          { node: 'c-ui-admin', title: 'Admin SLOs, Roles & Audit Explorer', desc: 'Admins monitor p50/p95/p99 latency, manage 4-role assignments, and inspect distillation readiness.' }
+        ]
+      }
     };
 
     function loadProgress() {
@@ -237,7 +376,7 @@
     }
 
     // =========================================================================
-    // PILLARS (L0: 1180 x 520 clean orthogonal grid)
+    // PILLARS (L0: 1180 x 515 clean orthogonal grid)
     // =========================================================================
     const PILLARS = {
       p1: { id: 'p1', accent: '#3b82f6', title: '1. User Workspace', sub1: 'Clinical Specialist · Lead SME', sub2: 'Developer · Admin (Vite + React)', x: 48, y: 120, w: 255, h: 126, days: [1,2,4,5,7,9,16,19,20], flows: ['author','run','ops'], plain: 'Thin browser reference screens communicating strictly over versioned REST + SSE (/api/v1/workbench).' },
@@ -246,7 +385,6 @@
       p4: { id: 'p4', accent: '#059669', title: '4. Memory, Search & Events', sub1: 'Postgres 16 (pgvector) · Redis 7', sub2: 'Self-Hosted SearXNG · Async Traces', x: 855, y: 192, w: 280, h: 126, days: [1,6,7,8,9,11,13,14,15,17,18,19,20], flows: ['author','run','ops'], plain: '100% local Docker storage, hybrid vectors, rate limits, LLM cache, real-time event streams, and dataset flywheel.' }
     };
 
-    // Orthogonal waypoint edges for L0
     const L0_EDGES = [
       { from: 'p1', to: 'p2', label: 'REST + Auth Headers', lx: 364, ly: 140, pts: [[303,155],[425,155]], flows: ['author','run','ops'] },
       { from: 'p2', to: 'p3', label: 'Approved Spec + Pinned Tools', lx: 572, ly: 256, pts: [[572,218],[572,295]], flows: ['author','run'] },
@@ -256,11 +394,10 @@
     ];
 
     // =========================================================================
-    // L2 FULL ARB GRAPH NODES (1440 x 850 — Generous 100px Corridors!)
-    // Every sub1/sub2 <= 32 chars so text NEVER overflows any box!
+    // L2 FULL ARB GRAPH NODES (1460 x 818 — 100px Orthogonal Corridors)
     // =========================================================================
     const NODES = [
-      // ZONE 1: User Workspace (x=40, w=232, h=82)
+      // ZONE 1: User Workspace
       { id: 'c-ui-chat', pillar: 'p1', accent: '#3b82f6', x: 40, y: 112, w: 232, h: 82, days: [1,2,5], flows: ['author'],
         title: 'Authoring & SME UI', sub1: 'Chat · Upload SOP · Pack Draft', sub2: 'Eval Breakdown · SME Approve', proto: 'REST',
         files: 'apps/workbench-web/src/pages/WorkbenchChat.tsx',
@@ -278,7 +415,7 @@
         files: 'apps/workbench-web/src/pages/AdminMetrics.tsx',
         adr: 'User/role assignment (user, sme, developer, admin), latency SLOs, distillation candidates, and audit explorer.' },
 
-      // ZONE 2: API Edge & Control Plane (x=394, w=252, h=82)
+      // ZONE 2: API Edge & Control Plane
       { id: 'c-auth', pillar: 'p2', accent: '#7c3aed', x: 394, y: 112, w: 252, h: 82, days: [1,12,13,20], flows: ['author','run','ops'],
         title: 'Identity, RBAC & Rate Limit', sub1: 'Pluggable Auth · 4-Role RBAC', sub2: 'Tenant Scope · 429 Plan Limit', proto: 'Middleware',
         files: 'auth/provider.py, db/scoping.py, middleware/rate_limit.py',
@@ -300,7 +437,7 @@
         files: 'services/traces.py, services/candidates.py, scripts/export_dataset.py',
         adr: 'Decouples write-heavy traces from B-Tree control plane; exports PII-scrubbed, deduplicated datasets + SME edits for distillation.' },
 
-      // ZONE 3: AI Execution & Safety Runtime (x=778, w=252, h=86)
+      // ZONE 3: AI Execution & Safety Runtime
       { id: 'c-executor', pillar: 'p3', accent: '#0891b2', x: 778, y: 112, w: 252, h: 86, days: [4,7,17,18], flows: ['run','ops'],
         title: 'Bounded Executor & Worker', sub1: 'max_steps=8 · StepTimer · HITL', sub2: 'Checkpoints · Fencing Tokens', proto: 'Durable Loop',
         files: 'services/executor.py, worker.py, middleware/latency.py',
@@ -318,7 +455,7 @@
         files: 'services/sandbox.py, fixtures/malicious_tool.py',
         adr: 'Hard container isolation for untrusted AI-drafted Python tools. Swaps to Azure Container Apps Dynamic Sessions on AKS (never mount docker.sock!).' },
 
-      // ZONE 4: Data, Search & External (x=1162, w=238, h=86)
+      // ZONE 4: Data, Search & External
       { id: 'c-pg', pillar: 'p4', accent: '#059669', x: 1162, y: 112, w: 238, h: 86, days: [1,6,12,15,18,20], flows: ['author','run','ops'],
         title: 'PostgreSQL 16 + pgvector', sub1: 'Control Plane · JSONB · Vectors', sub2: 'Checkpoints · Audit · Primary Seam', proto: 'SQL / Primary',
         files: 'infra/docker-compose.yml, db/models.py',
@@ -337,35 +474,31 @@
         adr: 'Only ever receives PHI-masked payloads from ModelGateway; deterministic mock mode keeps automated pytest offline and free.' }
     ];
 
-    // =========================================================================
-    // CLEAN ORTHOGONAL WAYPOINT EDGES (ZERO box crossings, ZERO overlapping labels!)
-    // Corridors: C12 (288..378), C23 (662..762), C34 (1046..1146), Top Bus (y=86), Bottom Bus (y=740/774)
-    // =========================================================================
     const EDGES = [
-      // Zone 1 -> Zone 2 (through Corridor 1-2: x=332)
+      // Zone 1 -> Zone 2
       { id: 'e1', from: 'c-ui-chat', to: 'c-auth', label: 'REST (Chat/SOP)', lx: 332, ly: 138, pts: [[272,153],[394,153]], flows: ['author'] },
       { id: 'e2', from: 'c-ui-runner', to: 'c-auth', label: 'Run / Confirm', lx: 332, ly: 290, pts: [[272,303],[324,303],[324,167],[394,167]], flows: ['run'] },
       { id: 'e3', from: 'c-ui-dev', to: 'c-auth', label: 'Dev Queue', lx: 332, ly: 448, pts: [[272,463],[340,463],[340,178],[394,178]], flows: ['author'] },
       { id: 'e4', from: 'c-ui-admin', to: 'c-auth', label: 'RBAC / Audit', lx: 332, ly: 608, pts: [[272,623],[356,623],[356,188],[394,188]], flows: ['ops'] },
 
-      // Zone 2 Vertical Backbone (straight clean downward spine at x=520)
+      // Zone 2 Vertical Backbone
       { id: 'e5', from: 'c-auth', to: 'c-packer', label: 'Scoped Identity', lx: 520, ly: 213, pts: [[520,194],[520,232]], flows: ['author'] },
       { id: 'e6', from: 'c-packer', to: 'c-eval-gate', label: 'DRAFT Spec', lx: 520, ly: 333, pts: [[520,314],[520,352]], flows: ['author'] },
       { id: 'e7', from: 'c-eval-gate', to: 'c-registry-occ', label: 'SME Approve / Queue Dev', lx: 520, ly: 453, pts: [[520,434],[520,472]], flows: ['author'] },
 
-      // Zone 2 -> Zone 3 (through Corridor 2-3: x=680..744)
+      // Zone 2 -> Zone 3
       { id: 'e8', from: 'c-auth', to: 'c-executor', label: 'Execute Approved', lx: 712, ly: 138, pts: [[646,153],[778,153]], flows: ['run'] },
       { id: 'e9', from: 'c-packer', to: 'c-gateway', label: 'temp=0 Pack', lx: 712, ly: 256, pts: [[646,273],[778,273]], flows: ['author'], dashed: true },
       { id: 'e10', from: 'c-eval-gate', to: 'c-gateway', label: 'LLM Judge', lx: 712, ly: 378, pts: [[646,393],[708,393],[708,312],[778,312]], flows: ['author'], dashed: true },
       { id: 'e11', from: 'c-registry-occ', to: 'c-executor', label: 'Pinned v1/v2 Tools', lx: 712, ly: 492, pts: [[646,502],[686,502],[686,178],[778,178]], flows: ['run'] },
       { id: 'e12', from: 'c-registry-occ', to: 'c-sandbox', label: 'Test UNAPPROVED', lx: 712, ly: 590, pts: [[646,530],[712,530],[712,606],[778,606]], flows: ['author'] },
 
-      // Zone 3 Internal Vertical Links (clean vertical spine at x=904)
+      // Zone 3 Internal
       { id: 'e13', from: 'c-executor', to: 'c-gateway', label: 'LLM Step', lx: 904, ly: 224, pts: [[904,198],[904,252]], flows: ['run'] },
       { id: 'e14', from: 'c-executor', to: 'c-rag', label: 'search_docs', lx: 712, ly: 424, pts: [[778,188],[736,188],[736,435],[778,435]], flows: ['run'] },
       { id: 'e15', from: 'c-executor', to: 'c-flywheel', label: 'Async Traces', lx: 712, ly: 632, pts: [[778,166],[674,166],[674,643],[646,643]], flows: ['ops'], dashed: true },
 
-      // Zone 3 -> Zone 4 (through Corridor 3-4: x=1060..1136)
+      // Zone 3 -> Zone 4
       { id: 'e16', from: 'c-executor', to: 'c-pg', label: 'Checkpoints + Fence', lx: 1096, ly: 138, pts: [[1030,155],[1162,155]], flows: ['run','ops'] },
       { id: 'e17', from: 'c-executor', to: 'c-redis', label: 'XADD Events', lx: 1096, ly: 222, pts: [[1030,180],[1088,180],[1088,274],[1162,274]], flows: ['run','ops'] },
       { id: 'e18', from: 'c-gateway', to: 'c-redis', label: 'Cache Lookup', lx: 1096, ly: 288, pts: [[1030,298],[1162,298]], flows: ['run'] },
@@ -373,13 +506,12 @@
       { id: 'e20', from: 'c-gateway', to: 'c-llm-ext', label: 'PHI-Masked HTTPS', lx: 1096, ly: 586, pts: [[1030,332],[1092,332],[1092,605],[1162,605]], flows: ['author','run'] },
       { id: 'e21', from: 'c-rag', to: 'c-pg', label: 'HNSW + GIN RRF', lx: 1096, ly: 454, pts: [[1030,446],[1068,446],[1068,182],[1162,182]], flows: ['run'] },
 
-      // Top & Bottom Express Buses (ZERO crossings over boxes!)
+      // Top & Bottom Express Buses
       { id: 'e22', from: 'c-auth', to: 'c-redis', label: 'Sliding Rate Limit (Top Bus)', lx: 840, ly: 82, pts: [[520,112],[520,82],[1281,82],[1281,252]], flows: ['run','ops'], dashed: true },
       { id: 'e23', from: 'c-flywheel', to: 'c-pg', label: 'Batch Append & Audit (Bottom Bus)', lx: 904, ly: 724, pts: [[520,684],[520,724],[1426,724],[1426,155],[1400,155]], flows: ['ops'], dashed: true },
       { id: 'e24', from: 'c-redis', to: 'c-ui-runner', label: 'Live SSE Progress Stream (Redis Streams → Browser)', lx: 660, ly: 766, pts: [[1400,295],[1434,295],[1434,766],[16,766],[16,303],[40,303]], flows: ['run','ops'], dashed: true }
     ];
 
-    // Smooth rounded orthogonal SVG path generator
     function roundedOrthogonalPath(pts, radius = 9) {
       if (!pts || pts.length < 2) return '';
       if (pts.length === 2) return `M ${pts[0][0]} ${pts[0][1]} L ${pts[1][0]} ${pts[1][1]}`;
@@ -405,7 +537,6 @@
       return done === node.days.length ? 'done' : (done > 0 ? 'partial' : 'pending');
     }
     function isEdgeMatchingFilter(e) {
-      if (ui.hovered) return e.from === ui.hovered || e.to === ui.hovered;
       if (ui.flow !== 'all' && !e.flows.includes(ui.flow)) return false;
       if (ui.day === 'all') return true;
       const a = NODES.find(n => n.id === e.from) || PILLARS[e.from];
@@ -414,11 +545,6 @@
       return (a?.days?.includes(d)) || (b?.days?.includes(d));
     }
     function isNodeMatchingFilter(n) {
-      if (ui.hovered) {
-        if (n.id === ui.hovered) return true;
-        const activeList = ui.zoom === 'L0' ? L0_EDGES : EDGES;
-        return activeList.some(e => (e.from === ui.hovered && e.to === n.id) || (e.to === ui.hovered && e.from === n.id));
-      }
       const flowOk = ui.flow === 'all' || (n.flows || []).includes(ui.flow);
       const dayOk = ui.day === 'all' || (n.days || []).includes(Number(ui.day));
       return flowOk && dayOk;
@@ -468,20 +594,25 @@
 
     function renderOrthogonalEdge(e, pal) {
       const active = isEdgeMatchingFilter(e);
-      const emphasis = active && (ui.hovered || ui.flow !== 'all' || ui.day !== 'all');
-      const isIncomingHover = ui.hovered && e.to === ui.hovered;
-      const stroke = emphasis ? (isIncomingHover ? pal.edgeIn : pal.edgeActive) : pal.edge;
-      const marker = emphasis ? (isIncomingHover ? 'url(#arr-in)' : 'url(#arr-active)') : 'url(#arr-idle)';
-      const d = roundedOrthogonalPath(e.pts, 10);
+      const emphasis = active && (ui.flow !== 'all' || ui.day !== 'all');
+      const stroke = emphasis ? pal.edgeActive : pal.edge;
+      const marker = emphasis ? 'url(#arr-active)' : 'url(#arr-idle)';
+      const baseOpacity = active ? (emphasis ? '1' : '0.78') : '0.12';
+      const baseWidth = emphasis ? '2.2' : '1.35';
       const showLabel = (ui.showLabels && active) || emphasis;
+      const d = roundedOrthogonalPath(e.pts, 10);
       const lw = Math.max(46, e.label.length * 5.6 + 12);
       return `
-        <g opacity="${active ? (emphasis ? 1 : 0.78) : 0.12}">
-          <path d="${d}" fill="none" stroke="${stroke}" stroke-width="${emphasis ? 2.2 : 1.35}" ${e.dashed ? 'stroke-dasharray="5,4"' : ''} marker-end="${marker}" />
-          ${showLabel ? `
-            <rect x="${e.lx - lw/2}" y="${e.ly - 8.5}" width="${lw}" height="16" rx="4" fill="${pal.labelBg}" stroke="${stroke}" stroke-width="0.7" stroke-opacity="0.45" />
-            <text x="${e.lx}" y="${e.ly + 3}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${emphasis ? stroke : pal.muted}">${e.label}</text>
-          ` : ''}
+        <g class="edge-group" data-from="${e.from}" data-to="${e.to}"
+           data-base-opacity="${baseOpacity}" data-base-stroke="${stroke}" data-base-width="${baseWidth}"
+           data-base-marker="${marker}" data-base-label="${showLabel ? '1' : '0'}"
+           data-base-text-fill="${emphasis ? stroke : pal.muted}"
+           opacity="${baseOpacity}">
+          <path class="edge-path" d="${d}" fill="none" stroke="${stroke}" stroke-width="${baseWidth}" ${e.dashed ? 'stroke-dasharray="5,4"' : ''} marker-end="${marker}" />
+          <g class="edge-label-g" style="display:${showLabel ? 'inline' : 'none'}">
+            <rect class="edge-label-bg" x="${e.lx - lw/2}" y="${e.ly - 8.5}" width="${lw}" height="16" rx="4" fill="${pal.labelBg}" stroke="${stroke}" stroke-width="0.7" stroke-opacity="0.45" />
+            <text class="edge-label-txt" x="${e.lx}" y="${e.ly + 3}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${emphasis ? stroke : pal.muted}">${e.label}</text>
+          </g>
         </g>`;
     }
 
@@ -498,15 +629,17 @@
       const dayLabel = n.days ? n.days.slice(0, 4).map(d => 'D' + d).join('·') + (n.days.length > 4 ? '+' : '') : '';
       const badgeW = Math.max(44, dayLabel.length * 5.8 + (st === 'done' ? 18 : 10));
       const clipId = `clip-${n.id}`;
+      const baseOpacity = active ? '1' : '0.22';
 
       return `
-        <g class="node-group" opacity="${active ? 1 : 0.22}" onclick="${onClickFn}('${n.id}')" onmouseenter="hoverNode('${n.id}')" onmouseleave="hoverNode(null)">
+        <g class="node-group" data-node-id="${n.id}" data-base-opacity="${baseOpacity}" opacity="${baseOpacity}"
+           onclick="${onClickFn}('${n.id}')" onmouseenter="applyHoverEffects('${n.id}')" onmouseleave="applyHoverEffects(null)">
           <clipPath id="${clipId}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9" /></clipPath>
           ${n.securityCage ? `
             <rect x="${n.x - 8}" y="${n.y - 18}" width="${n.w + 16}" height="${n.h + 26}" rx="12" fill="none" stroke="${pal.cageStroke}" stroke-width="1.6" stroke-dasharray="6,4" />
             <text x="${n.x + 2}" y="${n.y - 6}" font-size="9" font-weight="800" letter-spacing="0.5" fill="${pal.cageStroke}">ZERO-NETWORK DOCKER CAGE</text>
           ` : ''}
-          <rect class="node-rect" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${selected ? 2.6 : 1.4}" ${n.external ? 'stroke-dasharray="5,3"' : ''} filter="url(#card-shadow)" />
+          <rect class="node-rect" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${selected ? 2.8 : 1.4}" ${n.external ? 'stroke-dasharray="5,3"' : ''} filter="url(#card-shadow)" />
           <rect x="${n.x}" y="${n.y}" width="5" height="${n.h}" fill="${accent}" clip-path="url(#${clipId})" />
           <g clip-path="url(#${clipId})">
             <text x="${n.x + 14}" y="${n.y + 21}" font-size="12" font-weight="700" fill="${pal.text}">${n.title}</text>
@@ -519,6 +652,67 @@
         </g>`;
     }
 
+    // Zero-DOM-rebuild hover tracing: smooth 60fps and NEVER swallows clicks!
+    function applyHoverEffects(hoveredId) {
+      const svg = document.getElementById('arch-svg');
+      if (!svg) return;
+      const pal = palette();
+      const edges = svg.querySelectorAll('.edge-group');
+      const nodes = svg.querySelectorAll('.node-group');
+
+      if (!hoveredId) {
+        edges.forEach(g => {
+          g.setAttribute('opacity', g.dataset.baseOpacity);
+          const p = g.querySelector('.edge-path');
+          if (p) {
+            p.setAttribute('stroke', g.dataset.baseStroke);
+            p.setAttribute('stroke-width', g.dataset.baseWidth);
+            p.setAttribute('marker-end', g.dataset.baseMarker);
+          }
+          const lg = g.querySelector('.edge-label-g');
+          if (lg) {
+            lg.style.display = g.dataset.baseLabel === '1' ? 'inline' : 'none';
+            const r = lg.querySelector('.edge-label-bg');
+            const t = lg.querySelector('.edge-label-txt');
+            if (r) r.setAttribute('stroke', g.dataset.baseStroke);
+            if (t) t.setAttribute('fill', g.dataset.baseTextFill);
+          }
+        });
+        nodes.forEach(g => g.setAttribute('opacity', g.dataset.baseOpacity));
+        return;
+      }
+
+      const connected = new Set([hoveredId]);
+      edges.forEach(g => {
+        const from = g.dataset.from, to = g.dataset.to;
+        const isOut = from === hoveredId;
+        const isIn = to === hoveredId;
+        const p = g.querySelector('.edge-path');
+        const lg = g.querySelector('.edge-label-g');
+        if (isOut || isIn) {
+          connected.add(from); connected.add(to);
+          const c = isIn ? pal.edgeIn : pal.edgeActive;
+          const m = isIn ? 'url(#arr-in)' : 'url(#arr-active)';
+          g.setAttribute('opacity', '1');
+          if (p) { p.setAttribute('stroke', c); p.setAttribute('stroke-width', '2.3'); p.setAttribute('marker-end', m); }
+          if (lg) {
+            lg.style.display = 'inline';
+            const r = lg.querySelector('.edge-label-bg');
+            const t = lg.querySelector('.edge-label-txt');
+            if (r) r.setAttribute('stroke', c);
+            if (t) t.setAttribute('fill', c);
+          }
+        } else {
+          g.setAttribute('opacity', '0.1');
+          if (lg) lg.style.display = 'none';
+        }
+      });
+
+      nodes.forEach(g => {
+        g.setAttribute('opacity', connected.has(g.dataset.nodeId) ? '1' : '0.22');
+      });
+    }
+
     function renderGraph() {
       const pal = palette();
       const host = document.getElementById('svg-host');
@@ -526,7 +720,7 @@
       const scaleStyle = ui.scalePct ? `width:${ui.scalePct}%;max-width:none;` : 'width:100%;max-width:100%;';
 
       if (ui.zoom === 'L0') {
-        bc.innerHTML = `<strong>L0 · System Context Graph (4 Pillars)</strong> — Hover any pillar to trace arrows; click to zoom into L1.`;
+        bc.innerHTML = `<strong>L0 · System Context (4 Pillars)</strong> — Click any pillar to zoom into L1.`;
         host.innerHTML = `
           <svg id="arch-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 515" style="${scaleStyle}">
             ${svgDefs(pal)}
@@ -541,13 +735,12 @@
 
       if (ui.zoom === 'L1') {
         const p = PILLARS[ui.pillar];
-        bc.innerHTML = `<button class="crumb" onclick="setZoom('L0')">← L0 Context</button> › <strong>L1 · ${p.title}</strong> · <button class="crumb" onclick="setZoom('L2')">Open Full L2 ARB Graph →</button>`;
+        bc.innerHTML = `<button class="crumb" onclick="setZoom('L0')">← L0 Context</button> › <strong>L1 · ${p.title}</strong> · <button class="crumb" onclick="setZoom('L2')">Full L2 ARB Graph →</button>`;
         const pNodes = NODES.filter(n => n.pillar === ui.pillar);
         const slots = [{ x: 64, y: 112 }, { x: 430, y: 112 }, { x: 64, y: 286 }, { x: 430, y: 286 }];
         const placed = {};
         pNodes.forEach((n, i) => { placed[n.id] = { ...n, x: slots[i].x, y: slots[i].y, w: 266, h: 90 }; });
 
-        // Build clean orthogonal inner edges between placed nodes
         const innerEdges = EDGES.filter(e => placed[e.from] && placed[e.to]).map(e => {
           const a = placed[e.from], b = placed[e.to];
           let pts, lx, ly;
@@ -589,8 +782,8 @@
         return;
       }
 
-      // L2 FULL ARB ARCHITECTURE GRAPH (1460 x 825)
-      bc.innerHTML = `<button class="crumb" onclick="setZoom('L0')">← L0 Context</button> › <strong>L2 · Full Architecture Review Board Graph (16 Components · 24 Orthogonal Flows · 4 Trust Zones)</strong>`;
+      // L2 FULL ARB ARCHITECTURE GRAPH
+      bc.innerHTML = `<button class="crumb" onclick="setZoom('L0')">← L0 Context</button> › <strong>L2 · Full ARB Graph (16 Components · 24 Flows · 4 Trust Zones)</strong>`;
       const zones = [
         { x: 26, y: 56, w: 260, h: 644, label: 'ZONE 1 · USER WORKSPACE (BROWSER)' },
         { x: 378, y: 56, w: 284, h: 644, label: 'ZONE 2 · API EDGE & CONTROL PLANE' },
@@ -609,57 +802,255 @@
           `).join('')}
           ${EDGES.map(e => renderOrthogonalEdge(e, pal)).join('')}
           ${NODES.map(n => renderCardNode(n, pal, 'selectNode')).join('')}
-          <text x="26" y="802" font-size="10.5" fill="${pal.muted}">Legend: Solid arrow = Sync request · Dashed arrow = Async / Stream / PHI-guarded external call · Red dashed cage = Docker --network=none --read-only sandbox (swaps to ACA Dynamic Sessions on AKS)</text>
+          <text x="26" y="802" font-size="10.5" fill="${pal.muted}">Legend: Solid arrow = Sync request · Dashed arrow = Async / Stream / PHI-guarded call · Red dashed cage = Docker --network=none --read-only sandbox (ACA Dynamic Sessions on AKS)</text>
         </svg>`;
     }
 
     function renderInspector() {
-      const n = NODES.find(x => x.id === ui.selected) || NODES[0];
-      const st = getNodeStatus(n);
-      const stBadge = st === 'done' ? '<span class="badge green">✓ Completed</span>' : (st === 'partial' ? '<span class="badge amber">◐ In Progress</span>' : '<span class="badge">Upcoming</span>');
-      const incoming = EDGES.filter(e => e.to === n.id);
-      const outgoing = EDGES.filter(e => e.from === n.id);
-      document.getElementById('inspector').innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <span class="badge blue">${PILLARS[n.pillar]?.title || ''}</span>
-          ${stBadge}
-        </div>
-        <h2>${n.title}</h2>
-        <div style="font-size:12px;color:var(--muted);">${n.sub1} · ${n.sub2}</div>
-        ${n.securityCage ? `<div style="margin-top:7px;"><span class="badge red">Zero-Network Security Boundary</span></div>` : ''}
-        <div class="kv">
-          <h4>ADR &amp; Review Board Rationale</h4>
-          <p>${n.adr}</p>
-        </div>
-        <div class="kv">
-          <h4>Built On (Click to Toggle Done / Syncs w/ Dashboard)</h4>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;">
-            ${n.days.map(d => `<button class="btn ${progress.completedDays[d] ? 'green' : ''}" style="padding:3px 8px;font-size:11px;" onclick="saveDayToggle(${d})" title="Click to toggle Day ${d} complete">Day ${d}${progress.completedDays[d] ? ' ✓' : ''}</button>`).join('')}
+      const host = document.getElementById('inspector');
+      const header = `
+        <div class="insp-head">
+          <div class="insp-tabs">
+            <button class="${ui.inspectorTab === 'node' ? 'active' : ''}" onclick="setInspectorTab('node')">Component</button>
+            <button class="${ui.inspectorTab === 'flow' ? 'active' : ''}" onclick="setInspectorTab('flow')">Flow Steps</button>
+            <button class="${ui.inspectorTab === 'day' ? 'active' : ''}" onclick="setInspectorTab('day')">Day Focus</button>
           </div>
-        </div>
-        <div class="kv">
-          <h4>Incoming Flows (${incoming.length})</h4>
-          ${incoming.length ? incoming.map(e => `<div style="font-size:12px;margin-bottom:3px;">← <strong>${NODES.find(x => x.id === e.from)?.title || e.from}</strong> <span style="color:var(--muted)">(${e.label})</span></div>`).join('') : '<div style="font-size:12px;color:var(--muted)">Entry point</div>'}
-        </div>
-        <div class="kv">
-          <h4>Outgoing Flows (${outgoing.length})</h4>
-          ${outgoing.length ? outgoing.map(e => `<div style="font-size:12px;margin-bottom:3px;">→ <strong>${NODES.find(x => x.id === e.to)?.title || e.to}</strong> <span style="color:var(--muted)">(${e.label})</span></div>`).join('') : '<div style="font-size:12px;color:var(--muted)">Terminal sink / external service</div>'}
-        </div>
-        <div class="kv">
-          <h4>Exact Repo Files</h4>
-          <div class="mono">${n.files}</div>
-        </div>
-        <div class="kv">
-          <button class="btn" style="width:100%;" onclick="zoomPillar('${n.pillar}')">Zoom into ${PILLARS[n.pillar]?.title} (L1) →</button>
+          <button class="btn sm" onclick="toggleInspector()" title="Hide Inspector (Shortcut: I)">Hide ›</button>
         </div>`;
+
+      let body = '';
+
+      if (ui.inspectorTab === 'flow') {
+        if (ui.flow === 'all') {
+          body = `
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Select an Architecture Review Board sequence below to highlight its arrows and walk through every step:</div>
+            ${Object.entries(FLOW_WALKS).map(([k, fw]) => `
+              <button class="step-card" onclick="setFlow('${k}')">
+                <div style="font-weight:700;font-size:12.5px;color:var(--primary);margin-bottom:3px;">${fw.title} →</div>
+                <div style="font-size:12px;color:var(--muted);">${fw.summary}</div>
+              </button>
+            `).join('')}`;
+        } else {
+          const fw = FLOW_WALKS[ui.flow];
+          body = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge blue">ARB Flow Walkthrough</span>
+              <button class="crumb" onclick="setFlow('all')">Show All Flows</button>
+            </div>
+            <h2>${fw.title}</h2>
+            <p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.45;">${fw.summary}</p>
+            ${fw.steps.map((s, idx) => `
+              <button class="step-card ${ui.selected === s.node ? 'active' : ''}" onclick="jumpToNode('${s.node}', false)">
+                <div style="display:flex;align-items:center;margin-bottom:3px;">
+                  <span class="step-num">${idx + 1}</span>
+                  <strong style="font-size:12.5px;">${s.title}</strong>
+                </div>
+                <div style="font-size:11.8px;color:var(--muted);padding-left:24px;">${s.desc}</div>
+              </button>
+            `).join('')}
+            <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Tip: Click any step above to highlight its box on the diagram, or switch to the <strong>Component</strong> tab for files &amp; ADR notes.</div>`;
+        }
+      } else if (ui.inspectorTab === 'day') {
+        if (ui.day === 'all') {
+          const doneCount = Object.values(progress.completedDays).filter(Boolean).length;
+          body = `
+            <span class="badge blue">21-Day Build Progress</span>
+            <h2>${doneCount} / 21 Days Completed</h2>
+            <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Pick a Day from the toolbar dropdown (or below) to spotlight its components and check it off:</p>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+              ${Array.from({ length: 21 }, (_, i) => i + 1).map(d => `
+                <button class="btn sm ${progress.completedDays[d] ? 'green' : ''}" onclick="setDay('${d}')">Day ${d}${progress.completedDays[d] ? ' ✓' : ''}</button>
+              `).join('')}
+            </div>`;
+        } else {
+          const d = Number(ui.day);
+          const isDone = !!progress.completedDays[d];
+          const touched = NODES.filter(n => n.days.includes(d));
+          body = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge blue">Day ${d} of 21</span>
+              <span class="badge ${isDone ? 'green' : ''}">${isDone ? '✓ Completed' : 'Upcoming'}</span>
+            </div>
+            <h2>Day ${d}: ${DAY_TITLES[d] || ''}</h2>
+            <button class="btn ${isDone ? 'green' : 'primary'}" style="width:100%;margin-top:8px;" onclick="saveDayToggle(${d})">
+              ${isDone ? '✓ Day ' + d + ' Marked Complete (Click to Undo)' : 'Mark Day ' + d + ' Complete'}
+            </button>
+            <div class="kv">
+              <h4>Components Touched on Day ${d} (${touched.length})</h4>
+              ${touched.length ? touched.map(c => `
+                <button class="jump-link" onclick="jumpToNode('${c.id}', true)">
+                  <span><strong>${c.title}</strong><br><span style="font-size:11px;color:var(--muted);">${c.sub1}</span></span>
+                  <small>Inspect →</small>
+                </button>
+              `).join('') : '<div style="font-size:12px;color:var(--muted)">Capstone integration &amp; Architecture RFC day (all components).</div>'}
+            </div>
+            <div class="kv">
+              <button class="btn" style="width:100%;" onclick="setDay('all')">← Show All 21 Days</button>
+            </div>`;
+        }
+      } else {
+        // COMPONENT ADR TAB
+        const n = NODES.find(x => x.id === ui.selected) || NODES[0];
+        const st = getNodeStatus(n);
+        const stBadge = st === 'done' ? '<span class="badge green">✓ Completed</span>' : (st === 'partial' ? '<span class="badge amber">◐ In Progress</span>' : '<span class="badge">Upcoming</span>');
+        const incoming = EDGES.filter(e => e.to === n.id);
+        const outgoing = EDGES.filter(e => e.from === n.id);
+        body = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="badge blue">${PILLARS[n.pillar]?.title || ''}</span>
+            ${stBadge}
+          </div>
+          <h2>${n.title}</h2>
+          <div style="font-size:12px;color:var(--muted);">${n.sub1} · ${n.sub2}</div>
+          ${n.securityCage ? `<div style="margin-top:7px;"><span class="badge red">Zero-Network Security Boundary</span></div>` : ''}
+          <div class="kv">
+            <h4>ADR &amp; Review Board Rationale</h4>
+            <p>${n.adr}</p>
+          </div>
+          <div class="kv">
+            <h4>Built On (Click to Toggle Done · Syncs w/ Dashboard)</h4>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;">
+              ${n.days.map(d => `<button class="btn sm ${progress.completedDays[d] ? 'green' : ''}" onclick="saveDayToggle(${d})" title="Toggle Day ${d} complete">Day ${d}${progress.completedDays[d] ? ' ✓' : ''}</button>`).join('')}
+            </div>
+          </div>
+          <div class="kv">
+            <h4>Incoming Flows (${incoming.length}) — Click to Jump</h4>
+            ${incoming.length ? incoming.map(e => {
+              const src = NODES.find(x => x.id === e.from);
+              return `<button class="jump-link" onclick="jumpToNode('${e.from}', true)"><span>← <strong>${src?.title || e.from}</strong></span><small>${e.label}</small></button>`;
+            }).join('') : '<div style="font-size:12px;color:var(--muted)">Entry point (Browser User)</div>'}
+          </div>
+          <div class="kv">
+            <h4>Outgoing Flows (${outgoing.length}) — Click to Jump</h4>
+            ${outgoing.length ? outgoing.map(e => {
+              const dst = NODES.find(x => x.id === e.to);
+              return `<button class="jump-link" onclick="jumpToNode('${e.to}', true)"><span>→ <strong>${dst?.title || e.to}</strong></span><small>${e.label}</small></button>`;
+            }).join('') : '<div style="font-size:12px;color:var(--muted)">Terminal sink / external service</div>'}
+          </div>
+          <div class="kv">
+            <h4>Exact Repo Files</h4>
+            <div class="mono">${n.files}</div>
+          </div>
+          <div class="kv">
+            <button class="btn" style="width:100%;" onclick="zoomPillar('${n.pillar}')">Zoom into ${PILLARS[n.pillar]?.title} (L1) →</button>
+          </div>`;
+      }
+
+      host.innerHTML = `${header}<div class="insp-body">${body}</div>`;
+      updateInspectorToggleButton();
     }
 
-    function setZoom(z) { ui.zoom = z; ui.hovered = null; updateControls(); renderGraph(); }
-    function zoomPillar(p) { ui.pillar = p; ui.zoom = 'L1'; ui.hovered = null; updateControls(); renderGraph(); }
-    function selectNode(id) { ui.selected = id; renderGraph(); renderInspector(); }
-    function hoverNode(id) { if (ui.hovered === id) return; ui.hovered = id; renderGraph(); }
-    function setFlow(f) { ui.flow = f; updateControls(); renderGraph(); }
-    function setDay(d) { ui.day = d; document.getElementById('day-select').value = d; renderGraph(); }
+    function updateInspectorToggleButton() {
+      const btn = document.getElementById('toggle-inspector-btn');
+      if (!btn) return;
+      const n = NODES.find(x => x.id === ui.selected);
+      btn.textContent = ui.inspectorHidden ? `‹ Show Inspector (${n ? n.title.split(' ')[0] : 'ADR'})` : 'Hide Panel ›';
+    }
+
+    function toggleInspector() {
+      ui.inspectorHidden = !ui.inspectorHidden;
+      document.getElementById('workspace').classList.toggle('inspector-hidden', ui.inspectorHidden);
+      updateInspectorToggleButton();
+    }
+
+    function updateFullscreenButton() {
+      const btn = document.getElementById('fullscreen-btn');
+      const card = document.getElementById('canvas-card');
+      const active = !!document.fullscreenElement || card.classList.contains('pseudo-fullscreen');
+      ui.isFullscreen = active;
+      if (btn) btn.textContent = active ? '✕ Exit Full Screen' : '⛶ Full Screen';
+    }
+
+    function toggleFullScreen() {
+      const card = document.getElementById('canvas-card');
+      const isNative = !!document.fullscreenElement;
+      const isPseudo = card.classList.contains('pseudo-fullscreen');
+
+      if (isNative) {
+        document.exitFullscreen().catch(() => {});
+        return;
+      }
+      if (isPseudo) {
+        card.classList.remove('pseudo-fullscreen');
+        updateFullscreenButton();
+        return;
+      }
+
+      // Prefer native Fullscreen API, gracefully fall back to CSS full-viewport overlay
+      if (card.requestFullscreen) {
+        card.requestFullscreen().then(() => updateFullscreenButton()).catch(() => {
+          card.classList.add('pseudo-fullscreen');
+          updateFullscreenButton();
+        });
+      } else {
+        card.classList.add('pseudo-fullscreen');
+        updateFullscreenButton();
+      }
+    }
+
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.key === 'Escape') {
+        const card = document.getElementById('canvas-card');
+        if (card.classList.contains('pseudo-fullscreen')) {
+          card.classList.remove('pseudo-fullscreen');
+          updateFullscreenButton();
+        }
+      } else if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        toggleFullScreen();
+      } else if (e.key.toLowerCase() === 'i') {
+        e.preventDefault();
+        toggleInspector();
+      }
+    });
+
+    function setInspectorTab(t) { ui.inspectorTab = t; renderInspector(); }
+    function setZoom(z) { ui.zoom = z; updateControls(); renderGraph(); }
+    function zoomPillar(p) {
+      ui.pillar = p;
+      ui.zoom = 'L1';
+      const firstInPillar = NODES.find(n => n.pillar === p);
+      if (firstInPillar) ui.selected = firstInPillar.id;
+      ui.inspectorTab = 'node';
+      updateControls();
+      renderGraph();
+      renderInspector();
+    }
+    function selectNode(id) {
+      ui.selected = id;
+      ui.inspectorTab = 'node';
+      renderGraph();
+      renderInspector();
+    }
+    function jumpToNode(id, switchToNodeTab = true) {
+      ui.selected = id;
+      if (ui.zoom === 'L0') ui.zoom = 'L2';
+      else if (ui.zoom === 'L1') {
+        const target = NODES.find(n => n.id === id);
+        if (target && target.pillar !== ui.pillar) ui.zoom = 'L2';
+      }
+      if (switchToNodeTab) ui.inspectorTab = 'node';
+      updateControls();
+      renderGraph();
+      renderInspector();
+    }
+    function setFlow(f) {
+      ui.flow = f;
+      if (f !== 'all') ui.inspectorTab = 'flow';
+      updateControls();
+      renderGraph();
+      renderInspector();
+    }
+    function setDay(d) {
+      ui.day = d;
+      document.getElementById('day-select').value = d;
+      if (d !== 'all') ui.inspectorTab = 'day';
+      renderGraph();
+      renderInspector();
+    }
     function toggleAllLabels(v) { ui.showLabels = v; renderGraph(); }
     function setScale(delta) {
       if (delta === 0) ui.scalePct = 0;
@@ -717,7 +1108,11 @@
       img.src = url;
     }
     function updateControls() {
-      ['L0', 'L1', 'L2'].forEach(z => document.getElementById('z-' + z).classList.toggle('active', ui.zoom === z));
+      ['L0', 'L1', 'L2'].forEach(z => {
+        document.getElementById('z-' + z).classList.toggle('active', ui.zoom === z);
+        const fz = document.getElementById('fs-z-' + z);
+        if (fz) fz.classList.toggle('active', ui.zoom === z);
+      });
       ['all', 'author', 'run', 'ops'].forEach(f => document.getElementById('f-' + f).classList.toggle('active', ui.flow === f));
     }
 
