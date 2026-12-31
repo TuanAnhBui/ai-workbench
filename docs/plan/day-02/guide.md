@@ -40,9 +40,25 @@ Compile **either** a multi-turn clinical chat (`/sessions/{id}/pack`) **or** a s
    - Exact 10-turn contradictory chat rule you will prove (turn 2 sets high-dose flag at `250mg`; turn 7 overrides it to `500mg`).
    - What status code returns if LLM still produces invalid JSON after 2 retries (`422 Unprocessable Entity`).
 
-### Your Diff Review Gates (High-Touch Day!)
-- **After T2:** Inspect `schemas/workflow.py` — verify validators reject empty `steps`, duplicate `step_id`s, and non-URL-safe `slug`s.
-- **After T3:** Read **every line** of `services/packer.py` — verify `temperature=0`, explicit latest-turn-wins instruction, max-2 Pydantic retry loop feeding validation errors back, and accurate `matched_tools`/`missing_tools` extraction.
+### Your Diff Review Gates & How to Communicate With the Coding Assistant (High-Touch Day!)
+
+1. **During T1 (Manual Schema Design):**
+   - **Skill:** `grill-me` *(Matt Pocock)*
+   - **What to say:** *"Use `grill-me` to challenge my Day 2 `WorkflowSpec` design (`StepCondition` operators, contradiction resolution, duplicate `slug` handling). Do NOT write code yet."*
+2. **Triggering T2 (`WorkflowSpec` Schemas & Validators):**
+   - **Skills:** `workbench-task-runner` + **`tdd`** *(Matt Pocock — ideal for pure Pydantic validator rules!)*
+   - **What to say:** *"Use `workbench-task-runner` and `tdd` to execute Task T2 from `docs/plan/day-02/agent-tasks.md`. Write failing validator tests first (empty steps, duplicate `step_id`, bad `slug`), then implement `schemas/workflow.py` and the migration. Plan first and stop for my approval."*
+   - **Your Manual Diff Review after T2:** Inspect `schemas/workflow.py` validators and `UNIQUE(tenant_id, slug)` in the migration.
+3. **Triggering T3 (`Dual PackerService` + Routes):**
+   - **Skills:** `workbench-task-runner` + `/plan`
+   - **What to say:** *"Use `workbench-task-runner` to execute Task T3 from `docs/plan/day-02/agent-tasks.md`. Enforce `temperature=0`, max-2 Pydantic validation retry loop, latest-turn contradiction resolution, and `matched_tools`/`missing_tools` detection. Plan first and stop for my approval."*
+   - **Your Manual Diff Review after T3:** Read **every line** of `services/packer.py`—push back if the agent skips validation retries or fakes the contradiction test.
+4. **Triggering T4 (`Pack` & `Upload SOP` UI):**
+   - **Skills:** `workbench-task-runner` + `modern-web-guidance` + `/browser`
+   - **What to say:** *"Use `workbench-task-runner` and `modern-web-guidance` to execute Task T4 from `docs/plan/day-02/agent-tasks.md` and verify step/gap rendering in `/browser`."*
+5. **During T5 (Adversarial Audit):**
+   - **Skill:** `workbench-adversarial-review`
+   - **What to say:** *"Use `workbench-adversarial-review` on our Day 2 `git diff`. Specifically check `services/packer.py` for prompt/retry flaws and missing `tenant_id` filters."*
 
 ### Task T5 — Break, Audit, Verify & Commit `[YOU — Manual · 25m]`
 1. [ ] Run `make test` and Prompt 2 (`workbench-adversarial-review`) on `git diff`.

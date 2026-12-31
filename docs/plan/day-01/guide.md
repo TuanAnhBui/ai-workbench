@@ -45,10 +45,28 @@ Stand up a real, tenant-aware FastAPI service (`workbench_api`) backed by Postgr
   - [ ] `fixtures/clinical_sop_v1.txt` and `fixtures/clinical_notes_batch1.csv` exist with zero real patient PHI.
   - [ ] Your Design Decisions section below is filled in before triggering `T2`.
 
-### Your Diff Review Gates (Between Agent Tasks)
-- **After T2 (`Core Service Spine`):** Read `auth/provider.py`, `config.py`, and `db/models.py` line-by-line. Confirm: (a) `TenantMixin` (`tenant_id NOT NULL`, indexed) is on all 3 tables, (b) root `.env` resolves cleanly, (c) `tests/test_health.py` hits real `workbench_test` Postgres & Redis DB 1.
-- **After T3 (`Chat + Upload Slice`):** Read `routers/chat.py`, `services/chat.py`, and `tests/test_day_01.py`. Confirm: (a) zero SQL or direct header reads inside `routers/chat.py`, (b) all LLM calls go through `llm/client.py`, (c) tests pass explicit `X-Tenant-Id: tenant_demo`.
-- **After T4 (`Reference UI`):** Confirm `apps/workbench-web/` communicates strictly over `/api/v1/workbench/...` and passes `X-Tenant-Id`, `X-User-Id`, `X-User-Role` headers via `src/api/client.ts`.
+### Your Diff Review Gates & How to Communicate With the Coding Assistant
+
+Follow this exact communication script for each task so you build disciplined agentic habits:
+
+1. **During T1 (Manual Design — Optional Stress-Test):**
+   - **Skill:** `grill-me` *(Matt Pocock)*
+   - **What to say:** *"Use `grill-me` to interview me on my Day 1 Design Decisions in `docs/plan/day-01/guide.md` (file upload edge cases, `BlobStore` seam, `IdentityContext` defaults). Ask one sharp question at a time; do NOT write code."*
+2. **Triggering T2 (`Core Service Spine`):**
+   - **Skills:** `workbench-task-runner` + `/plan`
+   - **What to say:** *"Use `workbench-task-runner` to execute Task T2 from `docs/plan/day-01/agent-tasks.md`. Read `AGENTS.md` and my Design Decisions in `docs/plan/day-01/guide.md` first. Plan first and stop for my approval."*
+   - **Before typing `"Approved"`:** Check that the plan resolves root `.env` in `config.py`, puts `TenantMixin` (`tenant_id NOT NULL`) on all 3 models, and points `conftest.py` at real `workbench_test` Postgres + Redis DB `1`.
+   - **Your Manual Diff Review after T2:** Read `auth/provider.py`, `config.py`, and `db/models.py` line-by-line.
+3. **Triggering T3 (`Chat + Upload Slice`):**
+   - **Skills:** `workbench-task-runner` + `/plan` *(run `/compact` once T3 passes!)*
+   - **What to say:** *"Use `workbench-task-runner` to execute Task T3 from `docs/plan/day-01/agent-tasks.md`. Keep `routers/chat.py` strictly thin and route LLM calls through `llm/client.py`. Plan first and stop for my approval."*
+   - **Your Manual Diff Review after T3:** Read `routers/chat.py`, `services/chat.py`, and `tests/test_day_01.py`. Push back if any SQL query or direct `request.headers` read sits inside `routers/chat.py`.
+4. **Triggering T4 (`Thin Reference UI`):**
+   - **Skills:** `workbench-task-runner` + `modern-web-guidance` + `/browser`
+   - **What to say:** *"Run `/compact` first, then use `workbench-task-runner` and `modern-web-guidance` to execute Task T4 from `docs/plan/day-01/agent-tasks.md`. Keep styling minimal and clean; verify live upload + chat in the browser via `/browser`."*
+5. **During T5 (Adversarial Audit):**
+   - **Skill:** `workbench-adversarial-review`
+   - **What to say:** *"Use `workbench-adversarial-review` to audit our Day 1 `git diff`. Flag any mocked-away Postgres/Redis checks, missing `tenant_id` filters, or raw ORM responses with `file:line`."*
 
 ### Task T5 — Break, Audit, Verify & Commit `[YOU — Manual · 30m]`
 - **Skills Used:** Adversarial diff auditing (`workbench-adversarial-review`), manual QA (`curl`, `psql`, Swagger `/docs`).

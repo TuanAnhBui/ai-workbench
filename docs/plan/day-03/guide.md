@@ -36,9 +36,22 @@ Build a reusable evaluation engine (`DeterministicEvaluator` + `LLMJudgeEvaluato
 2. [ ] Create **`fixtures/eval_cases.json`** with 3 synthetic clinical cases (e.g., `case_01_high_dosage`, `case_02_severe_adverse_event`, `case_03_clean_note`) specifying input notes + expected deterministic bounds (`total_notes`, `min_adverse_events`, required keys).
 3. [ ] Fill in **My Design Decisions** below (exact 1–5 rubric anchors and what deliberate break you will test in `test_day_03.py`).
 
-### Your Diff Review Gates
-- **After T2:** Read `services/evals.py` — confirm `DeterministicEvaluator` actually invokes `jsonschema.validate` + numeric bounds (never a stub returning `True`), and `LLMJudgeEvaluator` returns structured `{score, rationale, violations}` via `llm/client.py`.
-- **After T3:** Confirm `eval_reports` rows are append-only, tenant-scoped, and `POST /eval` never mutates `workflows.status`.
+### Your Diff Review Gates & How to Communicate With the Coding Assistant
+
+1. **During T1 (Manual Eval Rubric & Fixtures):**
+   - **Skill:** `grill-me` *(Matt Pocock)*
+   - **What to say:** *"Use `grill-me` to stress-test my clinical eval invariants and 1–5 LLM-judge rubric in `docs/plan/day-03/guide.md` and `fixtures/eval_cases.json`. Ask what subtle silent failures could slip past my deterministic checks."*
+2. **Triggering T2 (`DeterministicEvaluator` + `LLMJudgeEvaluator`):**
+   - **Skills:** `workbench-task-runner` + **`tdd`** *(Matt Pocock — red→green tests prove the evaluator truly catches broken outputs!)*
+   - **What to say:** *"Use `workbench-task-runner` and `tdd` to execute Task T2 from `docs/plan/day-03/agent-tasks.md`. Write failing tests first for missing `evidence_quote` and `severe_adverse_events > total_notes`, then implement `services/evals.py` with zero FastAPI imports. Plan first and stop for my approval."*
+   - **Your Manual Diff Review after T2:** Verify `DeterministicEvaluator` calls real `jsonschema.validate` + numeric checks (never a dummy `return True`), and `LLMJudgeEvaluator` routes through `llm/client.py`.
+3. **Triggering T3 (`EvalRunner` + Routes):**
+   - **Skills:** `workbench-task-runner` + `/plan`
+   - **What to say:** *"Use `workbench-task-runner` to execute Task T3 from `docs/plan/day-03/agent-tasks.md`. Ensure every `POST /eval` writes a new immutable `EvalReport` row. Plan first and stop for my approval."*
+   - **Your Manual Diff Review after T3:** Confirm `eval_reports` is strictly append-only and `POST /eval` never alters `workflows.status`.
+4. **During T4 (Adversarial Audit):**
+   - **Skill:** `workbench-adversarial-review`
+   - **What to say:** *"Use `workbench-adversarial-review` on our Day 3 `git diff`. Verify the intentional-break test actually fails deterministically against real Postgres."*
 
 ### Task T4 — Break, Audit, Verify & Commit `[YOU — Manual · 30m]`
 1. [ ] Run `make test` and Prompt 2 (`workbench-adversarial-review`) on `git diff`.

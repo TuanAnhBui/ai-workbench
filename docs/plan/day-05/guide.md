@@ -39,8 +39,21 @@ Enforce the **SME-First Approval State Machine** on `POST /api/v1/workbench/work
    - Passing eval + 0 missing/unapproved tools → `200`, `status="APPROVED"`
    - Passing eval + >=1 missing/unapproved tools → `200`, `status="PENDING_DEV_REVIEW"` + `ToolReviewRequest` rows created
 
-### Your Diff Review Gate (High-Touch Day!)
-- **After T2:** Read **every line** of `services/workflows.py::sme_approve_workflow()`. Confirm a `DRAFT` workflow can **never** jump to `APPROVED` if `schema_errors > 0`, `rubric_score < 4.0`, or `missing_tools` is non-empty.
+### Your Diff Review Gate & How to Communicate With the Coding Assistant (High-Touch Day!)
+
+1. **During T1 (SME-First State Machine Design):**
+   - **Skill:** `grill-me` *(Matt Pocock)*
+   - **What to say:** *"Use `grill-me` to test my Day 5 SME-First approval state machine (`DRAFT` → `APPROVED` vs. `PENDING_DEV_REVIEW` + `tool_review_requests`). Challenge edge cases like re-approving an already approved workflow or approving after a workflow was edited."*
+2. **Triggering T2 (`SME-First Approval Gate` + `tool_review_requests`):**
+   - **Skills:** `workbench-task-runner` + **`tdd`** *(Matt Pocock — state transitions are perfect for TDD!)*
+   - **What to say:** *"Use `workbench-task-runner` and `tdd` to execute Task T2 from `docs/plan/day-05/agent-tasks.md`. Write failing tests first for all 4 cases (`403` wrong role, `400` failing/missing eval, `200 APPROVED`, `200 PENDING_DEV_REVIEW` + `ToolReviewRequest`), then implement `sme_approve_workflow`. Plan first and stop for my approval."*
+   - **Your Manual Diff Review after T2:** Read **every line** of `services/workflows.py::sme_approve_workflow()`. Confirm a `DRAFT` workflow can **never** slip into `APPROVED` if `schema_errors > 0`, `rubric_score < 4.0`, or `missing_tools` is non-empty.
+3. **Triggering T3 (`Eval Breakdown & SME Approve UI`):**
+   - **Skills:** `workbench-task-runner` + `modern-web-guidance` + `/browser`
+   - **What to say:** *"Use `workbench-task-runner` and `modern-web-guidance` to execute Task T3 from `docs/plan/day-05/agent-tasks.md` and verify the eval breakdown + status badges in `/browser`."*
+4. **During T4 (Adversarial Audit):**
+   - **Skill:** `workbench-adversarial-review`
+   - **What to say:** *"Use `workbench-adversarial-review` on our Day 5 `git diff`. Verify role enforcement (`sme|admin`), atomic transaction on `tool_review_requests`, and zero client-only gate shortcuts."*
 
 ### Task T4 — Break, Audit, Friday Demo & Commit `[YOU — Manual · 30m]`
 1. [ ] Run `make test` and Prompt 2 (`workbench-adversarial-review`) on `git diff`.

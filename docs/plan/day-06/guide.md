@@ -36,12 +36,22 @@ Build a production-grade Hybrid RAG layer inside PostgreSQL combining `pgvector`
 2. [ ] Create **`fixtures/clinical_sop_v2.txt`** (100% synthetic): update the high-dosage escalation threshold from `500mg` (`v1`) to **`600mg`** (`v2`) and note `v1` is superseded.
 3. [ ] Fill in **My Design Decisions** below (chunk size/overlap, exact RRF `k=60` formula, how `retire_document` atomically updates both tables).
 
-### Your Diff Review Gates (High-Touch Day!)
-- **After T2:** Inspect Alembic migration (`CREATE EXTENSION IF NOT EXISTS vector;`, `GIN`, `HNSW` indexes) and `chunk_text` / deterministic embedding unit-norm logic.
-- **After T3:** Read **every SQL line** in `services/rag.py`:
-  - Verify `WHERE tenant_id = :tenant_id AND is_active = true` is inside **both** `vector_hits` and `bm25_hits` CTEs.
-  - Verify `retire_document` sets `is_active = false` on both `uploaded_files` and `document_chunks` in one transaction.
-  - Verify `test_day_06.py` runs against real `workbench_test` `pgvector` (zero mocks).
+### Your Diff Review Gates & How to Communicate With the Coding Assistant (High-Touch Day!)
+
+1. **During T1 (Manual SQL CTE & RRF Design):**
+   - **Skill:** `grill-me` *(Matt Pocock)*
+   - **What to say:** *"Use `grill-me` to challenge my Day 6 Postgres Hybrid RAG design (`pgvector` HNSW + `tsvector` GIN + RRF `k=60`, SQL pre-filtering, and atomic guideline retirement). Do NOT write code yet."*
+2. **Triggering T2 (`document_chunks` Schema, Indexes & Ingestion):**
+   - **Skills:** `workbench-task-runner` + `/plan`
+   - **What to say:** *"Use `workbench-task-runner` to execute Task T2 from `docs/plan/day-06/agent-tasks.md`. Include `CREATE EXTENSION IF NOT EXISTS vector`, `GIN` + `HNSW` indexes, and deterministic unit-normalized mock embeddings when `LLM_MOCK_MODE=true`. Plan first and stop for my approval."*
+   - **Your Manual Diff Review after T2:** Inspect the Alembic migration and `chunk_text` / embedding normalization logic.
+3. **Triggering T3 (`SQL RRF Hybrid Search` + `Guideline Retirement`):**
+   - **Skills:** `workbench-task-runner` + **`tdd`** + `/plan`
+   - **What to say:** *"Use `workbench-task-runner` and `tdd` to execute Task T3 from `docs/plan/day-06/agent-tasks.md`. Write the retired-guideline isolation test first against real `workbench_test` `pgvector`, and place `WHERE tenant_id = :t AND is_active = true` inside BOTH SQL CTEs (never post-filter in Python). Plan first and stop for my approval."*
+   - **Your Manual Diff Review after T3:** Read **every SQL line** in `services/rag.py`—push back immediately if `is_active = true` or `tenant_id` is applied in Python instead of SQL, or if `retire_document` isn't atomic across both tables.
+4. **During T4 (Adversarial Audit):**
+   - **Skill:** `workbench-adversarial-review`
+   - **What to say:** *"Use `workbench-adversarial-review` on our Day 6 `git diff`. Audit `services/rag.py` specifically for SQL pre-filter leakage, missing `tenant_id`, and real `pgvector` execution in `test_day_06.py`."*
 
 ### Task T4 — Break, Audit, Verify & Commit `[YOU — Manual · 45m]`
 1. [ ] Run `make test` and Prompt 2 (`workbench-adversarial-review`) on `git diff`.

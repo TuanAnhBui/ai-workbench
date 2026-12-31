@@ -37,9 +37,22 @@ Instrument every HTTP request and workflow step with monotonic timing + token te
 2. [ ] Calculate by hand: if each step in a 5-step sequential workflow has a 10% chance of a 3,000ms delay, what fraction of end-to-end runs hit at least one slow step? ($1 - 0.9^5 = 40.95\%$!).
 3. [ ] Fill in **My Design Decisions** below (target SLO thresholds for p50 vs. p95 on your clinical workbench).
 
-### Your Diff Review Gates
-- **After T2:** Check `middleware/latency.py` — verify `time.perf_counter()` is used (never `datetime.now()`), and exceptions inside `StepTimer` still log `status="error"`.
-- **After T3:** Inspect the SQL query in `routers/metrics.py` / `services/metrics.py` — verify `WHERE tenant_id = :tenant_id` and `percentile_cont` run in PostgreSQL.
+### Your Diff Review Gates & How to Communicate With the Coding Assistant
+
+1. **Triggering T2 (`step_metrics` + Latency Middleware + `StepTimer`):**
+   - **Skills:** `workbench-task-runner` + `/plan`
+   - **What to say:** *"Use `workbench-task-runner` to execute Task T2 from `docs/plan/day-04/agent-tasks.md`. Use `time.perf_counter()` (never `datetime.now()`) and guarantee `StepTimer` still logs `status='error'` when an exception is raised. Plan first and stop for my approval."*
+   - **Your Manual Diff Review after T2:** Read `middleware/latency.py` and confirm exception paths still commit `status="error"` and re-raise cleanly.
+2. **Triggering T3 (Postgres `percentile_cont` API + Tail-Latency Test):**
+   - **Skills:** `workbench-task-runner` + `/plan`
+   - **What to say:** *"Use `workbench-task-runner` to execute Task T3 from `docs/plan/day-04/agent-tasks.md`. Compute `p50`/`p95`/`p99` inside PostgreSQL using `percentile_cont` (do NOT fetch all rows into Python). Plan first and stop for my approval."*
+   - **Your Manual Diff Review after T3:** Inspect the SQL query in `services/metrics.py`—verify `WHERE tenant_id = :tenant_id` and `percentile_cont` are real SQL.
+3. **Triggering T4 (`AdminMetrics.tsx` Card):**
+   - **Skills:** `workbench-task-runner` + `modern-web-guidance` + `/browser`
+   - **What to say:** *"Use `workbench-task-runner` and `modern-web-guidance` to execute Task T4 from `docs/plan/day-04/agent-tasks.md` and verify the latency card in `/browser`."*
+4. **During T5 (Adversarial Audit):**
+   - **Skill:** `workbench-adversarial-review`
+   - **What to say:** *"Use `workbench-adversarial-review` on our Day 4 `git diff`. Check that percentiles run in Postgres and `test_day_04.py` truly measures end-to-end 5-step tail latency."*
 
 ### Task T5 — Break, Audit, Verify & Commit `[YOU — Manual · 25m]`
 1. [ ] Run `make test` and record the exact `p50` vs. `p95` amplification numbers from `test_day_04.py` for your Day 21 RFC.

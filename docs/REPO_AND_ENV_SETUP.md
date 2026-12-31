@@ -9,6 +9,10 @@ This guide walks you through setting up the **AI Workbench** repository and loca
 ```text
 ai-workbench/
 ├── AGENTS.md                           # Rules automatically read by coding assistants
+├── templates/
+│   └── skills/                         # Copy into your implementation repo's .agents/skills/ (or .claude/skills/)
+│       ├── workbench-task-runner/SKILL.md
+│       └── workbench-adversarial-review/SKILL.md
 ├── Makefile                            # Standard dev commands (up, down, migrate, test, openapi)
 ├── .gitignore                          # Excludes .env, venvs, node_modules, local trace data
 ├── .env.example                        # Safe template of all required environment variables
@@ -189,6 +193,19 @@ mkdir -p infra/searxng contracts fixtures \
 # Create `__init__.py` files so Python recognizes these folders as importable packages
 touch services/workbench-api/src/workbench_api/__init__.py
 touch services/workbench-api/src/workbench_api/{auth,db,schemas,middleware,llm,tools,services,routers}/__init__.py
+```
+
+#### Step 2B: Install Your Learning Skill Stack in Your Implementation Repo
+Because this learning-kit repo keeps skill templates in `templates/skills/` (tracked cleanly in Git), copy them into your implementation repo's local skill folder (`.agents/skills/` for Antigravity/Codex or `.claude/skills/` for Claude Code), and add Matt Pocock's core skills (`grill-me`, `tdd`, `improve-codebase-architecture`):
+
+```bash
+# 1. Copy the 2 workbench custom skills into your active agent skills directory
+mkdir -p .agents/skills
+cp -r templates/skills/workbench-task-runner .agents/skills/
+cp -r templates/skills/workbench-adversarial-review .agents/skills/
+
+# 2. (Recommended) Also install Matt Pocock's skills (`grill-me`, `tdd`, `improve-codebase-architecture`)
+#    from https://github.com/mattpocock/skills into your agent's skills directory.
 ```
 
 ---

@@ -28,19 +28,20 @@ docs/plan/day-XX/
 ## 2. Skills Matrix: Manual Skills vs. Coding Assistant Skills
 
 ### A. Skills for **YOUR Manual Tasks** (`T1` Design, Diff Review Gates, `T5` Break & Audit)
-| Manual Activity | Core Engineering Skill You Practice | Assistant Command / Skill to Pair With |
+| Manual Activity | Core Engineering Skill You Practice | Exact Skill / Command to Pair With |
 | :--- | :--- | :--- |
-| **T1 — Design & Edge Cases (No Code Gen)** | Data modeling, API contract design, failure-mode enumeration (DDIA) | `/grill-me` — have the AI interrogate *your* design instead of designing for you |
+| **T1 — Design & Edge Cases (No Code Gen)** | Data modeling, API contract design, failure-mode enumeration (DDIA) | **`grill-me`** *(Matt Pocock)* — have the AI interrogate *your* design decisions before you lock them |
 | **Diff Review Gate (after each Agent task)** | Auditing SQL queries, `tenant_id` scoping, concurrency/locking, Docker flags | Manually read the 2–3 critical files listed in `guide.md` |
-| **T5 — Break, Verify & Reflect** | Adversarial QA, chaos testing, `psql` / `redis-cli` / Swagger inspection | `workbench-adversarial-review` custom skill |
+| **T5 — Break, Verify & Audit** | Adversarial QA, chaos testing, `psql` / `redis-cli` / Swagger inspection | **`workbench-adversarial-review`** *(copy from `templates/skills/`)* |
+| **End of Week 1 (Day 7) & Week 2 (Day 14)** | Reviewing module boundaries & avoiding tech debt | **`improve-codebase-architecture`** *(Matt Pocock)* |
 
 ### B. Skills for **CODING ASSISTANT Tasks** (`T2`, `T3`, `T4`)
-| Agent Activity | Built-In / Installed Skill or Slash Command | Repo Custom Skill (`.agents/skills/`) |
+| Agent Activity | External / Built-In Skill or Command | Template Skill (`templates/skills/`) |
 | :--- | :--- | :--- |
-| **Executing Any Backend/Fullstack Task** | `/plan` — forces Plan-First approval before editing | **`workbench-task-runner`** (`.agents/skills/workbench-task-runner/SKILL.md`) |
-| **Frontend Tasks (`apps/workbench-web/`)** | **`modern-web-guidance`** (modern HTML/CSS/React/SSE/forms/a11y) | Invoked automatically via `workbench-task-runner` |
-| **Live Browser & SSE Verification** | `/browser` + **`chrome-devtools`** (visual check, network/SSE/console) | Use on UI days (Days 1, 2, 5, 7, 16, 19, 20, 21) |
-| **Auditing the Day's Diff** | — | **`workbench-adversarial-review`** (`.agents/skills/workbench-adversarial-review/SKILL.md`) |
+| **Executing Any Vertical Task (`T2`, `T3`, `T4`)** | `/plan` — forces Plan-First approval before editing | **`workbench-task-runner`** (`templates/skills/workbench-task-runner/SKILL.md`) |
+| **Pure-Logic / Validation / State-Machine Tasks** *(Days 2, 3, 5, 6, 7, 10, 11, 15, 17)* | **`tdd`** *(Matt Pocock)* — strict red→green vertical slices | Paired with `workbench-task-runner` |
+| **Frontend Tasks (`apps/workbench-web/`)** | **`modern-web-guidance`** + `/browser` + **`chrome-devtools`** | Paired with `workbench-task-runner` |
+| **Auditing the Day's Diff** | — | **`workbench-adversarial-review`** (`templates/skills/workbench-adversarial-review/SKILL.md`) |
 | **Context & Learning Hygiene** | `/compact` (between heavy tasks like backend `T3` → frontend `T4`), `/learn` (persist recurring fixes) | Update `AGENTS.md` with any new team-wide rule |
 
 ---
