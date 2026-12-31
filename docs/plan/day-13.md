@@ -15,6 +15,11 @@
 - `services/workbench-api/src/workbench_api/routers/{runs,chat}.py` — attach rate-limit dependency.
 - `services/workbench-api/tests/test_day_13.py`.
 
+## Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+- **Phase 1 — [YOU — Manual, 15m]:** Run `make test`. Sketch the Redis sorted-set sliding-window algorithm (`ZREMRANGEBYSCORE`, `ZCARD`, `ZADD`, `EXPIRE`) and define `TENANT_PLANS` quotas (`starter`, `pro`, `enterprise`). Fill in Architect Notes below.
+- **Phase 2 — [CODING ASSISTANT — Plan & Build, 60m]:** Paste Template 2 (`day-13.md`) → approve Plan → assistant adds `TENANT_PLANS` in `config.py`, `TenantRateLimiter` in `middleware/rate_limit.py`, attaches it to `/run` and `/chat`, and writes `test_day_13.py` against real Redis DB `1`. **[YOU — Review Diff]:** Check `rate_limit.py` to confirm operations are atomic (pipeline/Lua), keys are prefixed `tenant:{tenant_id}:...`, and `429` includes `Retry-After`.
+- **Phase 3 — [YOU — Break, Verify & Commit, 45m]:** Run `make test` (verify noisy `tenant_a` gets `429` while `tenant_b` gets `200`), inspect live keys with `docker exec -it workbench-redis redis-cli KEYS "tenant:*"`, run Adversarial Review, fill reflection, and commit (`day-13: ...`).
+
 ## Success Criteria & Verification Test
 - [ ] Responses include `X-RateLimit-Limit` and `X-RateLimit-Remaining`; throttled calls return `429` with numeric `Retry-After`.
 - [ ] **Verification Test (Noisy Neighbor Isolation):** Blast 20 requests from `tenant_a` (limit=5/min) while `tenant_b` sends 1 request; assert `tenant_a` gets `429` after request 5 while `tenant_b` succeeds (`200`) immediately.

@@ -17,6 +17,11 @@
 - `services/workbench-api/src/workbench_api/routers/tools.py` — `GET /tools`, `POST /tools/{name}/versions`, `POST /tools/{name}/check-compat`.
 - `services/workbench-api/scripts/check_tool_compat.py` & `services/workbench-api/tests/test_day_10.py`.
 
+## Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+- **Phase 1 — [YOU — Manual, 15m]:** Run `make test`. List which JSON Schema changes are **BREAKING** (removed/renamed required field, narrowed type, new required field without default) vs. **COMPATIBLE** (new optional field), and design `ToolAdapter` for `python_builtin | python_sandbox | http_api | mcp_tool` + `scope: global|tenant`. Fill in Architect Notes below.
+- **Phase 2 — [CODING ASSISTANT — Plan & Build, 60m]:** Paste Template 2 (`day-10.md`) → approve Plan → assistant builds `ToolDefinition` migration, `services/tool_registry.py` (`409` immutability, `ToolAdapter` + local mock `HttpOrMcpAdapter`), pins `tool_version` in `WorkflowExecutor`, builds `scripts/check_tool_compat.py`, and writes `test_day_10.py`. **[YOU — Review Diff]:** Read `tool_registry.py` to confirm `APPROVED` schemas can never be mutated in place and `connection_config_json` never stores raw secrets.
+- **Phase 3 — [YOU — Break, Verify & Commit, 45m]:** Run `make test`, manually run `scripts/check_tool_compat.py` on `erp_lookup` `v1` vs. breaking `v2`, verify `v1`-pinned workflow still runs cleanly, run Adversarial Review, fill reflection, and commit (`day-10: ...`).
+
 ## Success Criteria & Verification Test
 - [ ] Mutating an `APPROVED` tool version's schema in place returns HTTP `409 Conflict`.
 - [ ] `check_tool_compat.py` flags removed/renamed required fields as `BREAKING` and optional additions as `COMPATIBLE`.

@@ -59,14 +59,45 @@
 
 ---
 
-## 4. Step-by-Step Build Checklist
-- [ ] Create `fixtures/clinical_sop_v1.txt` and `fixtures/clinical_notes_batch1.csv` (100% synthetic).
-- [ ] Implement `config.py`, `auth/provider.py`, `db/{base,session,models}.py`, `llm/client.py`, `services/blob_store.py`.
-- [ ] Run `cd services/workbench-api && .venv/bin/alembic init -t async alembic`, configure `env.py` with `Base.metadata`, create initial migration, and run `make migrate`.
-- [ ] Implement `schemas/chat.py`, `services/chat.py`, `routers/chat.py`, and `main.py` (`/healthz`, `/readyz`).
-- [ ] Scaffold `apps/workbench-web/` (Vite + React + TS + Tailwind) and wire `WorkbenchChat.tsx`.
-- [ ] Export OpenAPI schema (`make openapi` → `contracts/openapi.json`).
-- [ ] Write and run `services/workbench-api/tests/test_day_01.py` (`make test`).
+## 4. Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+
+### Phase 1 — YOU (Manual, NO AI) · 20 min
+Do these yourself before opening a prompt—this builds your architectural mental model:
+1. [ ] Confirm Day 0 infra is running in your Ubuntu WSL2 terminal: `docker ps` (Postgres, Redis, SearXNG all up) and `git status` is clean.
+2. [ ] Open Section 6 below (**15-Min Architect Notes**) and sketch on paper/bullets:
+   - The 3 tables (`chat_sessions`, `chat_messages`, `uploaded_files`) and why every one needs `tenant_id NOT NULL`.
+   - What happens step-by-step when a user uploads a `.csv` and then sends a chat turn (raw bytes → `LocalBlobStore`, parsed text → Postgres, injected into LLM system prompt).
+   - 2 edge cases to guard against (e.g., uploading an unsupported `.exe` file → `400`; calling `/chat` on a nonexistent `session_id` → `404`).
+3. [ ] *(Optional)* Run `/grill-me` with the assistant to stress-test your Day 1 edge cases before coding.
+
+### Phase 2 — CODING ASSISTANT Jumps In (You Steer & Review) · 90 min
+1. [ ] **Step 2A — Ask for Plan Only (Paste This Prompt):**
+   > *"We are building Day 1 of the AI Workbench. Read `AGENTS.md`, `docs/ARCHITECTURE.md`, and `docs/plan/day-01.md` (including my Section 6 Architect Notes). Phase 1 (Plan Only): list the exact files you will create/edit, DB migration tables, `config.py` root `.env` resolution, `tests/conftest.py` setup against `workbench_test`, and the Vite+React scaffold. Stop and wait for my approval."*
+2. [ ] **Step 2B — [YOU] Approve the Plan:** Verify the assistant plans to: (a) keep `routers/chat.py` thin, (b) route LLM calls through `llm/client.py`, (c) put raw file writes behind `BlobStore`, and (d) test against real `workbench_test` Postgres (no mocked DB). Reply **"Approved, implement Phase 2."**
+3. [ ] **Step 2C — [CODING ASSISTANT] Implements:** Creates synthetic fixtures (`clinical_sop_v1.txt`, `clinical_notes_batch1.csv`), backend service + async Alembic migration + `tests/conftest.py` + `tests/test_day_01.py`, scaffolds `apps/workbench-web/` (`WorkbenchChat.tsx`), and runs `make migrate && make test && make openapi`.
+4. [ ] **Step 2D — [YOU] Manual Diff Review (Do NOT Skip!):** Read these 4 critical files yourself line-by-line before accepting:
+   - `auth/provider.py` — Confirm `IdentityContext` is the single source of `(tenant_id, user_id, role)` and no router reads headers directly.
+   - `config.py` — Confirm root `.env` resolves reliably from `services/workbench-api/`.
+   - `db/models.py` — Confirm `TenantMixin` (`tenant_id NOT NULL`, indexed) is on all 3 tables.
+   - `tests/test_day_01.py` — Confirm tests hit real `workbench_test` Postgres and pass explicit `X-Tenant-Id: tenant_demo`.
+
+### Phase 3 — YOU Lead Break, Verify & Commit · 60 min
+1. [ ] Run automated tests yourself: `make test` (all green against `workbench_test`).
+2. [ ] Run the **Adversarial Review Prompt** (Template 3 in `docs/AI_WORKFLOW_PLAYBOOK.md`) on `git diff` to verify zero fake mocks or missing `tenant_id` filters.
+3. [ ] Start both servers manually in two Ubuntu WSL2 terminals (`make dev-api` and `make dev-web`) and verify live:
+   - Open `http://localhost:8000/docs` (Swagger UI) and inspect all `/api/v1/workbench/...` schemas.
+   - Run manual terminal checks:
+     ```bash
+     curl -s http://localhost:8000/healthz
+     curl -s http://localhost:8000/readyz
+     docker exec -it workbench-postgres psql -U workbench -d workbench -c "\dt"
+     ```
+   - Open `http://localhost:5173`, upload `fixtures/clinical_sop_v1.txt` + `fixtures/clinical_notes_batch1.csv`, send 2–3 chat turns, and verify attached file metadata renders.
+   - **Intentional Failure Check:** Try uploading a `.exe` or empty file and calling `/chat` with a fake UUID—confirm clean `400`/`404` responses (no `500` crash).
+4. [ ] Export OpenAPI (`make openapi`), fill in your **Day-End 3-Bullet Reflection** below, check off Day 1 in `docs/plan/README.md`, and commit:
+   ```bash
+   git add -A && git commit -m "day-01: workbench-api skeleton, pluggable identity, chat+upload API & reference UI" && git push origin main
+   ```
 
 ---
 

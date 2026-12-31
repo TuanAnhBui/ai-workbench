@@ -16,6 +16,11 @@
 - `apps/workbench-web/src/pages/ToolReview.tsx` — Developer review queue showing SME-approved workflows waiting for tool review, drafted Python code, schema, **"Test in Sandbox"**, and **"Promote" / "Reject"**.
 - `services/workbench-api/tests/test_day_16.py`.
 
+## Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+- **Phase 1 — [YOU — Manual, 20m]:** Run `make test` and confirm `docker images python:3.11-slim` is present. List every Docker isolation flag you require (`--rm`, `--network=none`, `--read-only`, `--memory=256m`, `--cpus=0.5`, `--pids-limit=64`, `--user 65534:65534`, 5s timeout, empty env) and trace the `PENDING_DEV_REVIEW` → `APPROVED` auto-promotion transition. Fill in Architect Notes below.
+- **Phase 2 — [CODING ASSISTANT — Plan & Build, 90m]:** Paste Template 2 (`day-16.md`) → approve Plan → assistant builds `fixtures/malicious_tool.py`, `SandboxRunner` + `DockerSandboxRunner` in `services/sandbox.py`, `/tools/draft`, `/tools/review-requests`, `/test-sandbox`, `/promote`, `/reject`, `ToolReview.tsx`, and `test_day_16.py` against **real Docker**. **[YOU — Review Diff (High-Touch Day!)]:** Inspect every line of `services/sandbox.py`—verify **zero** host env vars are passed, every security flag is enforced, and timed-out containers are forcibly killed (`docker kill`).
+- **Phase 3 — [YOU — Break, Verify & Commit, 60m]:** Run `make test` (verify `malicious_tool.py` fails network, env read, root write, and infinite loop kills in ~5s), test the full SME → Dev Queue → Test in Sandbox → Promote handshake in `ToolReview.tsx`, run Adversarial Review, fill reflection, and commit (`day-16: ...`).
+
 ## Success Criteria & Verification Test
 - [ ] A harmless drafted clinical tool (`dosage_unit_normalizer`, e.g., `500 mcg` → `0.5 mg`) executes in the sandbox and returns valid JSON.
 - [ ] **Verification Test 1 (Security Escape Test):** Run `fixtures/malicious_tool.py` in `DockerSandboxRunner`; assert outbound HTTP fails (`--network=none`), `os.environ` leaks zero host secrets, writing `/` fails (`--read-only`), and an infinite loop is killed within ~5s (`timed_out == True`).

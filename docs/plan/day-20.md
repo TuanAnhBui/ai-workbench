@@ -19,6 +19,11 @@
 - `apps/workbench-web/` — top-nav user/role switcher (`user` / `sme` / `developer` / `admin`), Users & Roles management table + Audit Log on `AdminMetrics.tsx`, thumbs-up/down + annotation edit capture on `WorkflowRunner.tsx`.
 - `services/workbench-api/tests/test_day_20.py`.
 
+## Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+- **Phase 1 — [YOU — Manual, 15m]:** Run `make test`. Write out the 4-role RBAC permission matrix (`user`, `sme`, `developer`, `admin`) across all endpoints and trace how `POST /admin/rebuild-analytics` proves DDIA Ch. 13 ("turning the database inside out") by flushing `tenant:{t}:stats:*` and replaying Redis Streams from `0-0`. Fill in Architect Notes below.
+- **Phase 2 — [CODING ASSISTANT — Plan & Build, 60m]:** Paste Template 2 (`day-20.md`) → approve Plan → assistant adds `require_role(...)` in `auth/provider.py`, `UserAccount` + `AuditLog` + `RunFeedback` migration, `services/audit.py`, `/admin/users` CRUD, `/audit`, `/admin/rebuild-analytics`, `/runs/{id}/feedback` wired into `dataset_export.py`, frontend role switcher + Users/Roles + Audit Log UI, and `test_day_20.py`. **[YOU — Review Diff]:** Audit every router file to verify `require_role(...)` is enforced at the route boundary and `AuditLog` is strictly append-only (no update/delete endpoints).
+- **Phase 3 — [YOU — Break, Verify & Commit, 45m]:** Run `make test`, manually test the 4-role switcher in `apps/workbench-web/` (create a user, assign `sme`/`developer` role, submit thumbs-down annotation edit, check Audit Log table, trigger stream rebuild), run Adversarial Review, fill reflection, and commit (`day-20: ...`).
+
 ## Success Criteria & Verification Test
 - [ ] **Verification Test 1 (4-Role RBAC Matrix):** Verify `user` gets `403` on `/workflows/{id}/approve`, `/tools/{id}/promote`, and `/audit`; verify `sme` can approve workflows (`200`) but gets `403` on `/tools/{id}/promote`; verify `developer` can promote tools (`200`) but gets `403` on `/workflows/{id}/approve`; verify `admin` can create/assign user roles via `/admin/users`.
 - [ ] **Verification Test 2 (Full Clinical Chain of Custody):** Run an Approved Workflow calling a developer-promoted tool; query `/audit?run_id=...` as `admin` and verify `(triggering_user, workflow_version_id, approving_sme_id, tool_version, approving_developer_id)` are linked.

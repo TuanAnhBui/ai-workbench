@@ -39,12 +39,36 @@
 
 ---
 
-## 4. Step-by-Step Build Checklist
-- [ ] Create `fixtures/clinical_sop_v2.txt`.
-- [ ] Write Alembic migration enabling `vector` extension and creating `document_chunks` with `GIN` + `HNSW` indexes (`make migrate`).
-- [ ] Implement `services/rag.py` (chunking, embeddings, SQL RRF `hybrid_search`, `retire_document`).
-- [ ] Hook `ingest_document` into file upload in `services/chat.py` and expose `/rag/search` + `/documents/{id}/retire`.
-- [ ] Write and run `tests/test_day_06.py`.
+## 4. Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+
+### Phase 1 — YOU (Manual, NO AI) · 20 min
+1. [ ] Verify baseline (`make test` green for Days 1–5) and confirm `pgvector` is installed in both `workbench` and `workbench_test`.
+2. [ ] Fill in Section 6 (**15-Min Architect Notes**) below:
+   - Write out the two CTEs for Hybrid RAG (`vector_hits` using `<=>` and `bm25_hits` using `ts_rank_cd`) and the RRF fusion formula (`1 / (60 + rank)`).
+   - Note why `WHERE tenant_id = :t AND is_active = true` **must** sit inside both CTEs (never post-filtered in Python).
+   - Note what happens when `PATCH /documents/{v1_id}/retire` runs (must flip `is_active = false` on both `uploaded_files` and `document_chunks` in one transaction).
+
+### Phase 2 — CODING ASSISTANT Jumps In (You Steer & Review) · 90 min
+1. [ ] **Step 2A — Plan Only Prompt:**
+   > *"We are building Day 6. Read `AGENTS.md`, `docs/ARCHITECTURE.md`, and `docs/plan/day-06.md` (including my Section 6 Architect Notes). Phase 1 (Plan Only): propose `fixtures/clinical_sop_v2.txt`, `document_chunks` migration (with `GIN` and `HNSW` indexes), `services/rag.py` (chunking, deterministic mock embeddings when `LLM_MOCK_MODE=true`, SQL RRF hybrid search, `retire_document`), upload hook, and `test_day_06.py` retired-guideline test. Wait for my approval."*
+2. [ ] **Step 2B — [YOU] Approve Plan:** Verify `document_chunks` uses real `pgvector` `Vector(1536)` + `TSVECTOR`, real `GIN` & `HNSW` indexes, and SQL pre-filtering.
+3. [ ] **Step 2C — [CODING ASSISTANT] Implements:** Creates `fixtures/clinical_sop_v2.txt`, Alembic migration, `schemas/rag.py`, `services/rag.py`, `routers/rag.py`, hooks ingestion into `services/chat.py`, writes `tests/test_day_06.py`, and runs `make migrate && make test && make openapi`.
+4. [ ] **Step 2D — [YOU] Manual Diff Review (High-Touch Day!):** Read **every line** of `services/rag.py`:
+   - Confirm `tenant_id` and `is_active = true` are pre-filtered in SQL inside *both* vector and BM25 subqueries.
+   - Confirm `retire_document` updates `uploaded_files` and `document_chunks` atomically.
+   - Confirm `test_day_06.py` queries real Postgres `pgvector` (no Python mock!).
+
+### Phase 3 — YOU Lead Break, Verify & Commit · 60 min
+1. [ ] Run `make test` and run the **Adversarial Review Prompt** on `git diff`.
+2. [ ] Inspect your Postgres table & indexes directly:
+   ```bash
+   docker exec -it workbench-postgres psql -U workbench -d workbench -c "\d document_chunks"
+   ```
+3. [ ] Manually test via `/docs` Swagger: upload `clinical_sop_v1.txt`, search `"high dosage escalation threshold"`, retire `v1`, upload `clinical_sop_v2.txt`, search again—verify **zero** `v1` chunks return and `v2` (`600mg`) ranks #1!
+4. [ ] Fill in Section 6 Reflection, check off Day 6 in `docs/plan/README.md`, and commit:
+   ```bash
+   git add -A && git commit -m "day-06: Postgres pgvector + tsvector hybrid RAG with RRF and guideline retirement" && git push origin main
+   ```
 
 ---
 

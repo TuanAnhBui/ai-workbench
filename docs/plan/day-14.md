@@ -15,6 +15,11 @@
 - `services/workbench-api/src/workbench_api/routers/metrics.py` — `GET /api/v1/workbench/metrics/gateway`.
 - `services/workbench-api/tests/test_day_14.py`.
 
+## Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+- **Phase 1 — [YOU — Manual, 15m]:** Run `make test`. Sketch the exact prompt structure putting static guidelines + pinned tool schemas at the **top** (KV prefix cache friendly) and dynamic batch input at the bottom, plus your fast vs. strong model routing table. Fill in Architect Notes below.
+- **Phase 2 — [CODING ASSISTANT — Plan & Build, 60m]:** Paste Template 2 (`day-14.md`) → approve Plan → assistant builds `llm/gateway.py` (prefix layout, routing, tenant-scoped Redis cache, cost telemetry), migrates all services off `llm/client.py`, exposes `GET /metrics/gateway`, and writes `test_day_14.py`. **[YOU — Review Diff]:** Grep `services/` to confirm **zero** direct OpenAI client calls remain outside `llm/gateway.py`, and verify cache keys include `tenant_id` (preventing cross-tenant cache poisoning!).
+- **Phase 3 — [YOU — Break, Verify & Commit, 45m]:** Run `make test` (confirm Run 2 hits cache with `< 20ms` & `\$0` incremental cost), inspect cached keys in `redis-cli`, run Adversarial Review, fill reflection, commit (`day-14: ...`), and **enrich `day-15.md` – `day-21.md` to match your live Week 2 codebase!**
+
 ## Success Criteria & Verification Test
 - [ ] Classification tasks route to `LLM_FAST_MODEL` while packing/synthesis routes to `LLM_STRONG_MODEL`.
 - [ ] **Verification Test (Cache Hit Proof):** Run the same Approved Workflow twice on identical input (`clinical_notes_batch2.csv`); assert Run 1 has `cache_hit == False` and Run 2 has `cache_hit == True`, near-zero LLM latency (`< 20ms`), and `\$0` incremental cost.

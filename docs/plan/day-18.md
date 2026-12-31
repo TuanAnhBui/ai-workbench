@@ -16,6 +16,11 @@
 - `services/workbench-api/src/workbench_api/routers/runs.py` — `POST /api/v1/workbench/runs/{run_id}/resume`.
 - `services/workbench-api/tests/test_day_18.py`.
 
+## Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+- **Phase 1 — [YOU — Manual, 20m]:** Run `make test`. Sketch the exact lease acquisition + monotonic `fencing_token` increment SQL and how `run_steps` (`UNIQUE(run_id, step_index)`) lets `/resume` skip Steps 1–3 and pick up at Step 4 while rejecting any zombie worker holding `fencing_token=1`. Fill in Architect Notes below.
+- **Phase 2 — [CODING ASSISTANT — Plan & Build, 90m]:** Paste Template 2 (`day-18.md`) → approve Plan → assistant adds `RunStep` + lease/fencing migration, updates `WorkflowExecutor` with step checkpointing + `StaleFencingTokenError` + `resume_run`, builds standalone `worker.py` (~60 lines + `SIGTERM` handler), exposes `/runs/{id}/resume`, and writes `test_day_18.py`. **[YOU — Review Diff (High-Touch Day!)]:** Read every checkpoint SQL write in `executor.py`—confirm `WHERE id = :run_id AND fencing_token = :token` is enforced atomically on every step commit.
+- **Phase 3 — [YOU — Break, Verify & Commit, 60m]:** Run `make test` (chaos crash + zombie worker tests), then **manually run a real `kill -9` test**: start `python -m workbench_api.worker` in terminal 2, kill it mid-run, restart it, call `/resume`, and verify `run_steps` in `psql` shows Steps 1–3 ran once and Steps 4–5 completed! Run Adversarial Review, fill reflection, and commit (`day-18: ...`).
+
 ## Success Criteria & Verification Test
 - [ ] **Verification Test 1 (Chaos Crash & Resume):** Run a 5-step workflow with an injected crash right after Step 3 completes; call `/resume` and assert Steps 1–3 execution counters remain `1` (never re-executed) while Steps 4–5 finish cleanly.
 - [ ] **Verification Test 2 (Zombie Worker Fencing):** Simulate an old worker with `fencing_token=1` attempting to write Step 4 after a new worker acquired `fencing_token=2`; assert the stale write is rejected.

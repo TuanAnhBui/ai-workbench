@@ -16,6 +16,14 @@
 - `docs/RFC_AI_WORKBENCH.md` — Crisp **2-page Architecture RFC** backed by real measured numbers from your local MVP (p50/p95/p99 latency, cache-hit speedup, sandbox escape block proof) + **Post-MVP Clinical Production, AKS & SaaS Roadmap** (HIPAA/PHI zero-retention Azure OpenAI BAA endpoints, API vs. KEDA-scaled `workbench-worker` pods, Azure Container Apps Dynamic Sessions sandbox swap, `AzureBlobStore` swap, MCP/internal API + `web_search` egress governance, dedicated `/workflows/:slug` Frontend Handoff via `contracts/openapi.json`, `auth/provider.py` SSO swap, `events.schema.json` Event Hubs/Kafka bridge, v2 PostgreSQL RLS, and SaaS subscription billing built on `TenantPlan` metering).
 - Final contract exports: `contracts/openapi.json` (`make openapi`), `contracts/workflow_spec.schema.json`, `contracts/events.schema.json`.
 
+## Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+- **Phase 1 — [YOU — Manual, 30m]:** Review your 3-bullet reflections from `day-01.md` … `day-20.md` and run the EPUB **Final Staff-Level Mock Design Review** out loud. Outline the exact real local benchmark numbers (p50/p95/p99 latency, cache-hit speedup, sandbox block proof) and Month 2 squad split (`docs/Q1_DATA_AI_LEAD_ROADMAP.md`) you want in your RFC.
+- **Phase 2 — [CODING ASSISTANT — Plan & Build, 75m]:** Ask the assistant to build `services/workbench-api/tests/test_day_21_e2e.py` covering the full 5-step clinical lifecycle end-to-end, run the full suite (`make test`), export final `contracts/openapi.json` (`make openapi`), and draft the initial benchmark tables for `docs/RFC_AI_WORKBENCH.md`.
+- **Phase 3 — [YOU — Own the RFC & Live Demo, 75m]:**
+  1. [ ] Personally edit & tighten `docs/RFC_AI_WORKBENCH.md` into a crisp **2-page Staff-level Architecture RFC** in your own voice (backed by real numbers from your local run).
+  2. [ ] Rehearse your **10-minute Live Clinical Greenlight Demo** in `apps/workbench-web/` from start to finish without touching the DB manually.
+  3. [ ] Check off Day 21 in `docs/plan/README.md`, commit & push (`day-21: full clinical E2E demo, final contracts & 2-page architecture RFC`), and open [Q1_DATA_AI_LEAD_ROADMAP.md](../Q1_DATA_AI_LEAD_ROADMAP.md) to plan Month 2 with your 4-person squad!
+
 ## Final MVP Definition of Done
 - [ ] `make test` passes 100% across all 21 days (`test_day_01.py` through `test_day_21_e2e.py`).
 - [ ] Live browser walkthrough in `apps/workbench-web` completes Steps 1–4 cleanly without manual DB tweaks.

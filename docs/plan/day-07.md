@@ -44,13 +44,31 @@
 
 ---
 
-## 4. Step-by-Step Build Checklist
-- [ ] Create `fixtures/clinical_notes_batch2.csv`.
-- [ ] Implement all 6 typed tools in `tools/builtin.py` (including `web_search` with mock mode).
-- [ ] Add `workflow_runs` migration (`make migrate`).
-- [ ] Implement `ToolRetriever`, `evaluate_condition`, and `WorkflowExecutor` (`max_steps=8`, `StepTimer`).
-- [ ] Expose `/workflows/{id}/run` and `/runs/{id}`; build `WorkflowRunner.tsx`.
-- [ ] Write and run `tests/test_day_07.py`.
+## 4. Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+
+### Phase 1 — YOU (Manual, NO AI) · 20 min
+1. [ ] Verify baseline (`make test` green for Days 1–6) and confirm self-hosted SearXNG responds: `curl -s "http://localhost:8080/search?q=ibuprofen&format=json" | head -c 200`.
+2. [ ] Fill in Section 6 (**15-Min Architect Notes**) below:
+   - Sketch the `WorkflowExecutor` loop: how `deterministic` steps run directly, how `StepCondition` skips a step when false, and how `llm` steps run a bounded tool-calling loop with `max_steps=8`.
+   - Define the exact `SearchProvider` interface for `web_search` (`SearXNGProvider` in live mode vs. deterministic mock in `LLM_MOCK_MODE=true`).
+   - Note what statuses are blocked from `/run` (`DRAFT`, `PENDING_DEV_REVIEW` → `400`).
+
+### Phase 2 — CODING ASSISTANT Jumps In (You Steer & Review) · 90 min
+1. [ ] **Step 2A — Plan Only Prompt:**
+   > *"We are building Day 7. Read `AGENTS.md`, `docs/ARCHITECTURE.md`, and `docs/plan/day-07.md` (including my Section 6 Architect Notes). Phase 1 (Plan Only): propose `fixtures/clinical_notes_batch2.csv`, the 6 typed tools in `tools/builtin.py` (including SearXNG-backed `web_search` and `json|csv|markdown` `format_report`), `workflow_runs` migration, `ToolRetriever` + `evaluate_condition` + `WorkflowExecutor` (`max_steps=8`), `WorkflowRunner.tsx`, and `test_day_07.py` infinite-loop guard test. Wait for my approval."*
+2. [ ] **Step 2B — [YOU] Approve Plan:** Confirm `StepCondition` evaluation uses explicit operator mapping (zero `eval()`), every step wraps Day 4 `StepTimer`, and `max_steps=8` halts cleanly with `MAX_STEPS_EXCEEDED`.
+3. [ ] **Step 2C — [CODING ASSISTANT] Implements:** Writes fixtures, `tools/builtin.py`, migration, `schemas/runs.py`, `services/executor.py`, `routers/runs.py`, `WorkflowRunner.tsx`, and `tests/test_day_07.py`; runs `make migrate && make test && make openapi`.
+4. [ ] **Step 2D — [YOU] Manual Diff Review:** Read `services/executor.py` and `tools/builtin.py` carefully—verify: (a) `DRAFT`/`PENDING_DEV_REVIEW` workflows cannot run, (b) `max_steps=8` is strictly enforced, and (c) `web_search` uses `SEARXNG_URL` via `httpx.AsyncClient` with timeout.
+
+### Phase 3 — YOU Lead Break, Verify & Commit · 60 min
+1. [ ] Run `make test` and run the **Adversarial Review Prompt** on `git diff`.
+2. [ ] **Full Week-1 End-to-End Browser Walkthrough** (`http://localhost:5173`):
+   - Upload `clinical_sop_v1.txt` + `clinical_notes_batch1.csv` → Chat/Pack → Run Eval → SME Approve → Switch to `WorkflowRunner.tsx` → Upload `clinical_notes_batch2.csv` → Run Approved Workflow → Inspect structured output (`json`/`csv`/`markdown`) and tool trace!
+3. [ ] Fill in Section 6 Reflection, check off Day 7 in `docs/plan/README.md`, and commit:
+   ```bash
+   git add -A && git commit -m "day-07: bounded agent executor, 6 typed tools with SearXNG web_search & runner UI" && git push origin main
+   ```
+4. [ ] **Week 1 Wrap-Up:** Before starting Day 8, ask the assistant to enrich `docs/plan/day-08.md` – `day-14.md` with exact schemas/paths matching your live Week 1 codebase!
 
 ---
 

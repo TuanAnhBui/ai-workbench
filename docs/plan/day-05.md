@@ -49,12 +49,29 @@
 
 ---
 
-## 4. Step-by-Step Build Checklist
-- [ ] Add migration for `approved_eval_report_id`, `sme_approved_by`, `sme_approved_at`, and `tool_review_requests` (`make migrate`).
-- [ ] Implement `sme_approve_workflow` in `services/workflows.py` checking role (`sme|admin`), eval gate (`schema_errors == 0`, `rubric_score >= 4.0`), and tool-approval branching (`APPROVED` vs `PENDING_DEV_REVIEW`).
-- [ ] Expose `POST /api/v1/workbench/workflows/{id}/approve` and update `contracts/openapi.json` (`make openapi`).
-- [ ] Build the Eval Breakdown + SME Approve UI panel in `WorkbenchChat.tsx`.
-- [ ] Write and run `tests/test_day_05.py`.
+## 4. Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+
+### Phase 1 — YOU (Manual, NO AI) · 15 min
+1. [ ] Verify baseline (`make test` green for Days 1–4).
+2. [ ] Fill in Section 6 (**15-Min Architect Notes**) below:
+   - Draw the exact SME-First approval state machine (`DRAFT` → `APPROVED` if all tools approved, else `DRAFT` → `PENDING_DEV_REVIEW` + `ToolReviewRequest` rows).
+   - List all 4 rejection/branching cases: (1) `role="user"` → `403`, (2) no eval → `400`, (3) failing eval → `400` with reasons, (4) passing eval with `missing_tools` → `200` with `PENDING_DEV_REVIEW`.
+
+### Phase 2 — CODING ASSISTANT Jumps In (You Steer & Review) · 60 min
+1. [ ] **Step 2A — Plan Only Prompt:**
+   > *"We are building Day 5. Read `AGENTS.md`, `docs/ARCHITECTURE.md`, and `docs/plan/day-05.md` (including my Section 6 Architect Notes). Phase 1 (Plan Only): propose the migration (`approved_eval_report_id`, `sme_approved_by`, `tool_review_requests`), `sme_approve_workflow` state machine in `services/workflows.py`, `/approve` route, UI eval breakdown panel, and `test_day_05.py`. Wait for my approval."*
+2. [ ] **Step 2B — [YOU] Approve Plan:** Confirm the role check (`sme|admin`) and eval gate both live on the server in `services/workflows.py`, and confirm `PENDING_DEV_REVIEW` workflows stay non-runnable until developers promote their tools on Day 16.
+3. [ ] **Step 2C — [CODING ASSISTANT] Implements:** Writes migration, `services/workflows.py`, `/approve` endpoint, UI Eval Breakdown + SME Approve button, and `tests/test_day_05.py`; runs `make migrate && make test && make openapi`.
+4. [ ] **Step 2D — [YOU] Manual Diff Review:** Read `sme_approve_workflow()` line-by-line—verify a `DRAFT` workflow can **never** slip into `APPROVED` without `schema_errors == 0`, `rubric_score >= 4.0`, and zero unapproved tools.
+
+### Phase 3 — YOU Lead Break, Verify & Commit · 45 min
+1. [ ] Run `make test` and run the **Adversarial Review Prompt** on `git diff`.
+2. [ ] Manually test the gate with `curl` (try approving as `X-User-Role: user` → expect `403`; try approving a failing workflow as `X-User-Role: sme` → expect `400` with `reasons`; try approving a passing workflow with `dosage_unit_normalizer` → expect `PENDING_DEV_REVIEW`).
+3. [ ] Walk through your **Week-1 Friday Demo** in `apps/workbench-web`: Upload SOP → Pack → Run Eval → Inspect Breakdown → SME Approve!
+4. [ ] Fill in Section 6 Reflection, check off Day 5 in `docs/plan/README.md`, and commit:
+   ```bash
+   git add -A && git commit -m "day-05: pre-approval eval gate and SME-first workflow approval state machine" && git push origin main
+   ```
 
 ---
 

@@ -17,6 +17,11 @@
 - `apps/workbench-web/src/{api/client.ts,pages/WorkflowRunner.tsx}` — live step-by-step SSE progress timeline.
 - `services/workbench-api/tests/test_day_19.py`.
 
+## Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+- **Phase 1 — [YOU — Manual, 20m]:** Run `make test`. Define the exact `contracts/events.schema.json` envelope (`event_id`, `tenant_id`, `run_id`, `event_type`, `timestamp`, `source`, `payload`) and note why the React frontend should consume SSE via `fetch()` streaming (not native `EventSource`) so custom `X-Tenant-Id` / `X-User-Role` headers work cleanly. Fill in Architect Notes below.
+- **Phase 2 — [CODING ASSISTANT — Plan & Build, 90m]:** Paste Template 2 (`day-19.md`) → approve Plan → assistant builds `contracts/events.schema.json`, `services/events.py` (Redis Streams `XADD`, SSE replay+tail reader, background `XREADGROUP` analytics consumer), hooks consumer into `main.py` `lifespan`, exposes `/runs/{id}/stream` & `/metrics/realtime`, wires live SSE progress timeline in `WorkflowRunner.tsx`, and writes `test_day_19.py`. **[YOU — Review Diff]:** Check `events.py` to confirm stream keys are `stream:tenant:{tenant_id}:runs`, late joiners replay prior events, and analytics consumer `XACK`s messages cleanly.
+- **Phase 3 — [YOU — Break, Verify & Commit, 60m]:** Run `make test`, then watch a 5-step run stream live in `WorkflowRunner.tsx` (`http://localhost:5173`) while inspecting `redis-cli XRANGE stream:tenant:tenant_demo:runs - +` and `GET /metrics/realtime`! Run Adversarial Review, fill reflection, and commit (`day-19: ...`).
+
 ## Success Criteria & Verification Test
 - [ ] Running a 5-step workflow emits ordered `run_started` → `step_started` → `tool_called` → `step_completed` → `run_finished` events.
 - [ ] **Verification Test (Multi-Consumer Fan-Out):** Consume `/runs/{id}/stream` via SSE while a workflow runs; assert SSE delivers all events in real time **and** `/metrics/realtime` independently increments run/token counters.

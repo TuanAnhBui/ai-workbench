@@ -76,13 +76,37 @@
 
 ---
 
-## 4. Step-by-Step Build Checklist
-- [ ] Define `StepCondition`, `MissingToolSpec`, `WorkflowStep`, and `WorkflowSpec` in `schemas/workflow.py` (enforce unique `step_id`s, valid URL `slug`, >= 1 step).
-- [ ] Add `workflows` (`UNIQUE(tenant_id, slug)`) and `workflow_versions` migration (`make migrate`).
-- [ ] Implement `PackerService` (`pack_from_session` + `pack_from_sop`) with `temperature=0`, tool-gap detection, and up to 2 Pydantic retry loops.
-- [ ] Expose routes in `routers/workflows.py`, register in `main.py`, export `contracts/workflow_spec.schema.json` & `contracts/openapi.json`.
-- [ ] Wire **"Pack into Workflow"** & **"Upload SOP"** buttons in `WorkbenchChat.tsx`.
-- [ ] Write and run `tests/test_day_02.py`.
+## 4. Step-by-Step Execution Flow (YOU vs. Coding Assistant)
+
+### Phase 1 — YOU (Manual, NO AI) · 15 min
+1. [ ] Verify clean baseline: `make test` passes Day 1 tests.
+2. [ ] Fill in Section 6 (**15-Min Architect Notes**) below:
+   - Write down the exact fields you want in `WorkflowSpec` (`slug`, `input_schema`, `output_schema`, `matched_tools`, `missing_tools`, `steps`).
+   - Decide how the packer prompt resolves contradictions (latest user turn wins) and how `StepCondition` handles safe `if/else` without `eval()`.
+   - Write down the exact 10-turn contradictory chat scenario you'll test (turn 2: `250mg` → turn 7: `500mg`).
+
+### Phase 2 — CODING ASSISTANT Jumps In (You Steer & Review) · 60 min
+1. [ ] **Step 2A — Plan Only Prompt:**
+   > *"We are building Day 2. Read `AGENTS.md`, `docs/ARCHITECTURE.md`, and `docs/plan/day-02.md` (including my Section 6 Architect Notes). Phase 1 (Plan Only): propose the Pydantic v2 `WorkflowSpec` models, `workflows`/`workflow_versions` migration, dual `PackerService` (`pack_from_session` + `pack_from_sop`), and how `test_day_02.py` proves contradiction resolution and tool-gap detection. Wait for my approval."*
+2. [ ] **Step 2B — [YOU] Approve Plan:** Confirm `PackerService` uses `temperature=0`, retries Pydantic validation errors (max 2), and stores `spec_json` in `JSONB`.
+3. [ ] **Step 2C — [CODING ASSISTANT] Implements:** Writes `schemas/workflow.py`, DB migration, `services/packer.py`, `routers/workflows.py`, exports `contracts/workflow_spec.schema.json`, adds **"Pack into Workflow"** & **"Upload SOP"** UI buttons, and runs `make migrate && make test && make openapi`.
+4. [ ] **Step 2D — [YOU] Manual Diff Review (High-Touch Day!):** Inspect every line of:
+   - `schemas/workflow.py` — Verify validators reject duplicate `step_id`s, empty `steps`, and invalid URL slugs.
+   - `services/packer.py` — Read the exact system prompt & Pydantic retry loop; make sure no raw `eval()` or unvalidated dict parsing slipped in.
+
+### Phase 3 — YOU Lead Break, Verify & Commit · 45 min
+1. [ ] Run `make test` and run the **Adversarial Review Prompt** on `git diff`.
+2. [ ] Manually test both paths via `/docs` Swagger or UI (`http://localhost:5173`):
+   - Upload `fixtures/clinical_sop_v1.txt` to `POST /api/v1/workbench/workflows/from-sop` and inspect `matched_tools` vs. `missing_tools` (`dosage_unit_normalizer`).
+   - Hit `GET /api/v1/workbench/workflows/by-slug/{slug}` and verify the schema-driven workflow contract.
+   - Inspect Postgres directly:
+     ```bash
+     docker exec -it workbench-postgres psql -U workbench -d workbench -c "SELECT slug, status, current_version FROM workflows;"
+     ```
+3. [ ] Fill in Section 6 Reflection, check off Day 2 in `docs/plan/README.md`, and commit:
+   ```bash
+   git add -A && git commit -m "day-02: dual chat & SOP-to-workflow packer with tool-gap detection" && git push origin main
+   ```
 
 ---
 
