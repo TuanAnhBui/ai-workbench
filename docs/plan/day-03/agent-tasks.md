@@ -15,7 +15,7 @@
 - **Recommended Skills:** `workbench-task-runner`, `/plan`
 
 ### 1. Objective
-Add the immutable `eval_reports` table and implement decoupled `DeterministicEvaluator` and `LLMJudgeEvaluator` classes in `services/evals.py`.
+Have a reliable grading engine that catches structural/math errors deterministically and scores how faithfully a workflow follows clinical guidelines, with permanent storage for every test report.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**
@@ -53,7 +53,7 @@ Add the immutable `eval_reports` table and implement decoupled `DeterministicEva
 - **Recommended Skills:** `workbench-task-runner`, `/plan`
 
 ### 1. Objective
-Wire `EvalRunner` to execute a `DRAFT` workflow against `fixtures/eval_cases.json`, persist immutable `EvalReport` rows, and expose `POST /workflows/{id}/eval` and `GET /workflows/{id}/evals`.
+Allow anyone to trigger an automated test run on a draft workflow against sample clinical cases and inspect the full history of saved pass/fail reports.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**

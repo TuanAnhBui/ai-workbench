@@ -57,7 +57,7 @@ When authoring future tasks (for yourself in Weeks 2–3 or for your 4-person sq
 - **Recommended Skills:** `workbench-task-runner` (+ `modern-web-guidance` if UI)
 
 ### 1. Objective
-<1–2 crisp sentences stating what vertical slice works when this task finishes.>
+<1–2 plain-language sentences (minimal jargon) explaining what capability we will have once this task is done—save technical file/library details for Sections 2–4.>
 
 ### 2. Exact Scope & Files
 - Create/Modify: `<exact file paths>`

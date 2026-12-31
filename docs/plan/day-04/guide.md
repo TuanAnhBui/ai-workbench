@@ -1,7 +1,7 @@
 # Day 4 Guide — Latency Percentiles & Observability
 
 ## Day Objective
-Instrument every HTTP request and workflow step with monotonic timing + token telemetry, compute real `p50 / p95 / p99` latency aggregates inside PostgreSQL, and experimentally prove DDIA Ch. 2 tail-latency amplification.
+By the end of Day 4, we will be able to see how fast our workbench actually feels to users—including the slowest 5% and 1% of runs—and prove firsthand why occasional slow steps hurt multi-step workflows far more than averages suggest.
 
 - **Time Budget:** 2 hours
 - **Morning Study Bridge:**

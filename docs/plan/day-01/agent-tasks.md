@@ -15,7 +15,7 @@
 - **Recommended Skills:** `workbench-task-runner`, `/plan`
 
 ### 1. Objective
-Stand up the minimal, runnable FastAPI service (`workbench_api`) with root `.env` configuration, pluggable identity, SQLAlchemy 2.0 async models + Alembic migration, `/healthz` + `/readyz` probes, and a rock-solid `tests/conftest.py` targeting `workbench_test`.
+Have a running backend service that knows who is calling it, stores data in your local database, reports whether Postgres and Redis are healthy, and lets automated tests run safely in isolation without touching your local dev data.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**
@@ -64,7 +64,7 @@ Stand up the minimal, runnable FastAPI service (`workbench_api`) with root `.env
 - **Recommended Skills:** `workbench-task-runner`, `/plan` *(run `/compact` after T3 finishes)*
 
 ### 1. Objective
-Implement multi-turn chat sessions and `.txt`/`.csv`/`.pdf` file uploads attached to sessions, backed by `LocalBlobStore`, `llm/client.py`, and real Postgres persistence, plus OpenAPI export.
+Allow a user to start a chat session, upload clinical documents (`.txt`, `.csv`, or `.pdf`), chat back and forth with an AI that understands those uploaded files, and reload the saved conversation history.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**
@@ -109,7 +109,7 @@ Implement multi-turn chat sessions and `.txt`/`.csv`/`.pdf` file uploads attache
 - **Recommended Skills:** `workbench-task-runner`, `modern-web-guidance`, `/browser`
 
 ### 1. Objective
-Scaffold `apps/workbench-web/` (Vite + React + TypeScript + Tailwind) with a typed API client and a clean, functional chat + file-upload page wired to FastAPI.
+Give users a working browser screen where they can start a session, upload clinical files, chat with the workbench, and clearly see which files are attached to the conversation.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**

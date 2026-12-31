@@ -15,7 +15,7 @@
 - **Recommended Skills:** `workbench-task-runner`, `/plan`
 
 ### 1. Objective
-Implement 6 typed built-in Approved Tools with Pydantic input/output schemas in `tools/builtin.py`, including Hybrid RAG `search_docs`, self-hosted SearXNG `web_search` behind a `SearchProvider` interface, and multi-format `format_report` (`json | csv | markdown`).
+Provide the agent with 6 reliable, ready-to-use capabilities: reading clinical CSV files, searching active internal guidelines, searching external references via your self-hosted search engine, computing counts/totals, flagging adverse-event rules, and exporting reports as JSON, CSV, or Markdown.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**
@@ -52,7 +52,7 @@ Implement 6 typed built-in Approved Tools with Pydantic input/output schemas in 
 - **Recommended Skills:** `workbench-task-runner`, `/plan` *(run `/compact` after T3)*
 
 ### 1. Objective
-Persist `workflow_runs` and implement `ToolRetriever`, safe declarative `evaluate_condition`, and `WorkflowExecutor` (`max_steps=8` + Day 4 `StepTimer`), rejecting non-`APPROVED` workflows and halting runaway LLM loops cleanly.
+Allow users to run an approved workflow end-to-end on fresh clinical data—following conditional rules, choosing the right tools, timing every step, blocking unapproved workflows, and safely halting if an AI ever gets stuck in a loop.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**
@@ -96,7 +96,7 @@ Persist `workflow_runs` and implement `ToolRetriever`, safe declarative `evaluat
 - **Recommended Skills:** `workbench-task-runner`, `modern-web-guidance`, `/browser`
 
 ### 1. Objective
-Build `WorkflowRunner.tsx` allowing Clinical Specialists to select an `APPROVED` workflow, upload a fresh CSV (`clinical_notes_batch2.csv`), select output format (`json`/`csv`/`markdown`), run it, and inspect the structured output + tool call trace.
+Give clinical specialists a dedicated browser screen to choose an approved workflow, upload a new batch of clinical notes, pick their preferred report format, run the workflow, and view the finished results alongside the steps taken.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**

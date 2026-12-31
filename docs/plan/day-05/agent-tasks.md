@@ -15,7 +15,7 @@
 - **Recommended Skills:** `workbench-task-runner`, `/plan`
 
 ### 1. Objective
-Implement the server-side SME-First Approval Gate (`DRAFT` → `APPROVED` vs. `DRAFT` → `PENDING_DEV_REVIEW` + queued `ToolReviewRequest` rows) requiring `sme|admin` role and a passing immutable `EvalReport`.
+Protect production workflows with an SME-first quality gate: only a Lead SME (or admin) can approve a draft after it passes automated tests, immediately activating it if all tools are already approved—or queuing a developer tool-review request if any custom tool is still unapproved.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**
@@ -58,7 +58,7 @@ Implement the server-side SME-First Approval Gate (`DRAFT` → `APPROVED` vs. `D
 - **Recommended Skills:** `workbench-task-runner`, `modern-web-guidance`, `/browser`
 
 ### 1. Objective
-Add **"Run Eval"** and **"SME Approve Workflow"** controls, a visual pass/fail eval breakdown panel (schema errors, rubric score, case rationales), and a dev-only header role toggle (`user` / `sme`) to `WorkbenchChat.tsx`.
+Let users run automated tests, inspect a clear pass/fail breakdown, and let a Lead SME approve a draft workflow right from the browser—clearly showing why an approval succeeded or was blocked.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**

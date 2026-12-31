@@ -1,7 +1,7 @@
 # Day 5 Guide — Pre-Approval Eval Gate & SME-First Approval (+ Drill 2)
 
 ## Day Objective
-Enforce the **SME-First Approval State Machine** on `POST /api/v1/workbench/workflows/{id}/approve`: require `role` in `sme|admin` AND a passing immutable `EvalReport` (`schema_errors == 0`, `rubric_score >= 4.0`), transitioning to **`APPROVED`** immediately when all tools are approved or **`PENDING_DEV_REVIEW`** (queuing `ToolReviewRequest`s for developers) when any unapproved/missing tool is referenced.
+By the end of Day 5, no draft clinical workflow can go live without passing automated tests and getting a Lead Clinical SME's sign-off—and if the workflow needs any custom unapproved tool, SME approval automatically sends a review request to developers while keeping it safely paused from production.
 
 - **Time Budget:** 2 hours
 - **Morning Study Bridge:**

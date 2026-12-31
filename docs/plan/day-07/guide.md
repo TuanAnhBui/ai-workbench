@@ -1,7 +1,7 @@
 # Day 7 Guide — Bounded Tool-Calling Agent Executor + SearXNG `web_search` (+ Drill 3)
 
 ## Day Objective
-Execute `APPROVED` clinical workflows on newly uploaded note batches (`clinical_notes_batch2.csv`) through a bounded planner-executor loop (`max_steps=8`), declarative `StepCondition` (`if/else`) evaluation, 6 typed Approved Tools (including Hybrid RAG `search_docs`, self-hosted SearXNG `web_search`, and `json|csv|markdown` `format_report`), and a working `WorkflowRunner.tsx` page—completing your **Week 1 End-to-End Milestone**.
+By the end of Day 7, a clinical specialist will be able to pick an approved workflow, upload a brand-new batch of clinical notes, and get a standardized report (JSON, CSV, or Markdown) powered by internal guideline search, self-hosted web search, and a strict safety cap that stops runaway AI loops—completing your **Week 1 End-to-End Milestone**.
 
 - **Time Budget:** 3 hours (Heavy Runtime Day)
 - **Morning Study Bridge:**

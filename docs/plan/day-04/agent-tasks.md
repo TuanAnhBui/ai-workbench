@@ -15,7 +15,7 @@
 - **Recommended Skills:** `workbench-task-runner`, `/plan`
 
 ### 1. Objective
-Create the `step_metrics` table, add HTTP timing middleware emitting `X-Process-Time-Ms`, and build a reusable async `StepTimer` context manager that records `duration_ms`, token counts, and `ok|error` status.
+Automatically measure how long every request and workflow step takes—along with token usage and whether it succeeded or failed—so nothing runs as a black box.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**
@@ -52,7 +52,7 @@ Create the `step_metrics` table, add HTTP timing middleware emitting `X-Process-
 - **Recommended Skills:** `workbench-task-runner`, `/plan`
 
 ### 1. Objective
-Expose `GET /api/v1/workbench/metrics/latency` computing end-to-end and per-step `mean`, `p50`, `p95`, and `p99` inside PostgreSQL, and prove DDIA Ch. 2 tail-latency amplification in `test_day_04.py`.
+Provide a live latency summary showing typical (`p50`) versus worst-case (`p95`/`p99`) workflow speeds, and prove with a test how a single occasionally slow step causes end-to-end tail latency to spike.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**
@@ -88,7 +88,7 @@ Expose `GET /api/v1/workbench/metrics/latency` computing end-to-end and per-step
 - **Recommended Skills:** `workbench-task-runner`, `modern-web-guidance`, `/browser`
 
 ### 1. Objective
-Create `AdminMetrics.tsx` displaying `p50 / p95 / p99` end-to-end latency and per-step breakdown cards with clean tab navigation from `WorkbenchChat.tsx`.
+Give admins a simple dashboard page in the browser to view typical and worst-case workflow latency at a glance.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**

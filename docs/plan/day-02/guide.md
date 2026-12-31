@@ -1,7 +1,7 @@
 # Day 2 Guide — Dual Packer: Chat-to-Workflow & SOP-to-Workflow (`from-sop`)
 
 ## Day Objective
-Compile **either** a multi-turn clinical chat (`/sessions/{id}/pack`) **or** a single uploaded SOP file (`/workflows/from-sop`) into a strictly validated, versioned `WorkflowSpec` JSON (`DRAFT`) with `slug`, `input_schema`/`output_schema`, declarative `if/else` conditions, `human_review` steps, and `matched_tools`/`missing_tools` gap analysis.
+By the end of Day 2, a clinical specialist will be able to turn **either** a messy multi-turn chat **or** a single uploaded SOP file into a clean, saved draft workflow—showing step-by-step rules, which existing tools already cover the work, and which missing tools still need to be built.
 
 - **Time Budget:** 2 hours
 - **Morning Study Bridge:**

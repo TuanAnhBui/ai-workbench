@@ -1,7 +1,7 @@
 # Day 6 Guide — Multi-Model Postgres Schema & Hybrid RAG
 
 ## Day Objective
-Build a production-grade Hybrid RAG layer inside PostgreSQL combining `pgvector` cosine similarity (HNSW) + `tsvector` BM25 full-text search (GIN) fused with Reciprocal Rank Fusion (RRF), strict SQL metadata pre-filtering (`tenant_id`, `department`, `is_active=true`), and atomic clinical guideline retirement so outdated SOPs are **never** retrieved.
+By the end of Day 6, the workbench will accurately search long clinical SOPs by both exact medical terms and plain-language meaning—and once an older clinical guideline is retired, search will **never** return outdated rules again.
 
 - **Time Budget:** 3 hours (Heavy SQL & Indexing Day)
 - **Morning Study Bridge:**

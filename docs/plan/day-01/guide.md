@@ -1,7 +1,7 @@
 # Day 1 Guide — Service Skeleton, Pluggable Identity & Chat/Upload API
 
 ## Day Objective
-Stand up a real, tenant-aware FastAPI service (`workbench_api`) backed by Postgres + Redis with multi-turn clinical chat, `.txt`/`.csv`/`.pdf` uploads, exported OpenAPI contracts, and a working thin React chat page.
+By the end of Day 1, we will have a working local AI Workbench where a clinical specialist can open a browser, upload clinical SOP/note files, have a multi-turn conversation with an AI that can read those files, and reload the full conversation history anytime.
 
 - **Time Budget:** 3 hours (Heavy Setup Day)
 - **Prerequisite:** [Day 0: Repo Structure & Environment Setup](../../REPO_AND_ENV_SETUP.md) green (`docker ps` healthy, `workbench_test` created, `uv` `.venv` installed).

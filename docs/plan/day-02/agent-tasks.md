@@ -15,7 +15,7 @@
 - **Recommended Skills:** `workbench-task-runner`, `/plan`
 
 ### 1. Objective
-Define strict Pydantic v2 `WorkflowSpec` models (supporting `slug`, `input_schema`, `output_schema`, `ui_config`, `matched_tools`, `missing_tools`, `StepCondition`, and `deterministic|llm|human_review` steps), create `workflows` + `workflow_versions` DB tables, and export `contracts/workflow_spec.schema.json`.
+Establish the strict blueprint and database storage for saving versioned draft workflows—so every workflow has a clean structure for steps, conditional rules, human review points, future dedicated web pages, and missing tool gaps.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**
@@ -56,7 +56,7 @@ Define strict Pydantic v2 `WorkflowSpec` models (supporting `slug`, `input_schem
 - **Recommended Skills:** `workbench-task-runner`, `/plan`
 
 ### 1. Objective
-Implement `PackerService` supporting both chat-session packing and single-file SOP decomposition with structured outputs (`temperature=0`), max-2 Pydantic retry loop, latest-turn contradiction resolution, and tool-gap detection, exposed via `/api/v1/workbench/...`.
+Let users automatically convert either a multi-turn chat (honoring their latest corrections when they change their mind) or a single uploaded SOP document into a saved draft workflow that lists both matched and missing tools.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**
@@ -99,7 +99,7 @@ Implement `PackerService` supporting both chat-session packing and single-file S
 - **Recommended Skills:** `workbench-task-runner`, `modern-web-guidance`, `/browser`
 
 ### 1. Objective
-Add **"Pack into Workflow"** and **"Upload SOP → Auto-Build Workflow"** actions to `WorkbenchChat.tsx` displaying color-coded steps (`deterministic` / `llm` / `human_review`), `matched_tools`, `missing_tools` badges, and `DRAFT` status.
+Give users buttons right in the chat screen to pack a conversation or upload an SOP into a draft workflow, and visually inspect the generated steps and any missing tools.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**

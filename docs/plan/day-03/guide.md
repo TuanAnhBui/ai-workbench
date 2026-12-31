@@ -1,7 +1,7 @@
 # Day 3 Guide — Eval Harness Foundation (+ Capstone Drill 1)
 
 ## Day Objective
-Build a reusable evaluation engine (`DeterministicEvaluator` + `LLMJudgeEvaluator` + `EvalRunner`) that runs any `DRAFT` clinical workflow against 3 synthetic test cases and persists an immutable `EvalReport` proving deterministic failures cannot slip through.
+By the end of Day 3, we will be able to automatically test any draft clinical workflow against sample cases and get a permanent pass/fail report—catching missing fields or math mistakes reliably before any human reviews it.
 
 - **Time Budget:** 2 hours
 - **Morning Study Bridge:**

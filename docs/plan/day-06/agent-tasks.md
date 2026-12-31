@@ -15,7 +15,7 @@
 - **Recommended Skills:** `workbench-task-runner`, `/plan`
 
 ### 1. Objective
-Create the `document_chunks` PostgreSQL table with `pgvector` `HNSW` and `tsvector` `GIN` indexes, and implement deterministic chunking + embedding ingestion in `services/rag.py`.
+Break uploaded clinical documents into searchable chunks and store both their exact keywords and semantic meaning so they are ready for fast, accurate retrieval.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**
@@ -52,7 +52,7 @@ Create the `document_chunks` PostgreSQL table with `pgvector` `HNSW` and `tsvect
 - **Recommended Skills:** `workbench-task-runner`, `/plan`
 
 ### 1. Objective
-Implement SQL Reciprocal Rank Fusion (`pgvector` + `tsvector`) with strict metadata pre-filtering, atomic guideline retirement, automatic ingestion on file upload, and `/rag/search` + `/documents/{id}/retire` endpoints.
+Enable fast hybrid search across active clinical guidelines—automatically indexing newly uploaded files and guaranteeing that retired guidelines disappear from search results immediately.
 
 ### 2. Exact Scope & Files
 - **Create / Modify:**
