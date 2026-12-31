@@ -68,8 +68,7 @@ ai-workbench/
     ├── REPO_AND_ENV_SETUP.md           # This file
     ├── AI_WORKFLOW_PLAYBOOK.md         # Daily human + coding assistant playbook
     ├── RFC_AI_WORKBENCH.md             # Day 21 deliverable (2-page Architecture RFC)
-    └── plan/                           # README.md tracker + day-01.md ... day-21.md
-                                        # (each day-XX.md includes Architect Notes & Learning Log)
+    └── plan/                           # README.md + day-01/{guide.md,agent-tasks.md} ... day-21.md
 ```
 
 ---
@@ -485,7 +484,7 @@ git push origin main
 - [ ] `redis-cli ping` returns `PONG` and SearXNG `/search?q=ibuprofen&format=json` returns JSON.
 - [ ] `services/workbench-api/.venv/bin/python -c "import fastapi, sqlalchemy, pgvector, redis, openai, httpx, pytest; print('ALL IMPORTS OK')"` prints `ALL IMPORTS OK`.
 - [ ] `python:3.11-slim` Docker image is pulled locally.
-- [ ] You've opened `docs/plan/day-01.md` and filled in Section 6 (**15-Min Architect Notes**) before kicking off Day 1!
+- [ ] You've opened `docs/plan/day-01/guide.md` and completed **Task T1** (synthetic fixtures + **My Design Decisions**) before triggering **Task T2** in `docs/plan/day-01/agent-tasks.md`!
 
 ---
 

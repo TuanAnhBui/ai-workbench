@@ -1,26 +1,28 @@
 # AI Workbench — 21-Day Master Build Tracker
 
-Each day is a **self-contained worksheet** (`day-01.md` … `day-21.md`) containing your morning study bridge, exact files/contracts, build checklist, verification tests, manual terminal checks, and space for your 15-minute Architect Notes + 3-bullet Learning Log.
-
-> **Progressive Detail Strategy:** Week 1 (`day-01.md` – `day-07.md`) is written in full implementation detail. Right after completing Day 7 (and Day 14), we enrich the next week's files to match your exact live codebase.
-
----
-
-## Week 1 — Core Workbench, Eval Gate, Hybrid RAG & Agent Loop *(Deep Detail)*
-
-| Done | Day | Topic | Time | Course Chapters | Plan File |
-| :---: | :---: | :--- | :---: | :--- | :--- |
-| [ ] | **Day 1** | Service Skeleton, Pluggable Identity & Chat/Upload API | 3h | AI Eng Ch. 1 | [day-01.md](day-01.md) |
-| [ ] | **Day 2** | Dual Packer: Chat & SOP-to-Workflow (`from-sop`, `missing_tools`, `slug`) | 2h | AI Eng Ch. 2 | [day-02.md](day-02.md) |
-| [ ] | **Day 3** | Eval Harness Foundation (Deterministic + LLM Judge) | 2h | AI Eng Ch. 3 + Drill 1 | [day-03.md](day-03.md) |
-| [ ] | **Day 4** | Latency Percentiles (`p50`/`p95`/`p99`) & Observability | 2h | DDIA Ch. 1–2 | [day-04.md](day-04.md) |
-| [ ] | **Day 5** | Pre-Approval Eval Gate & SME-First Approval (`DRAFT` → `PENDING_DEV_REVIEW`/`APPROVED`) | 2h | AI Eng Ch. 4 + Drill 2 | [day-05.md](day-05.md) |
-| [ ] | **Day 6** | Multi-Model Postgres Schema & Hybrid RAG (`pgvector` + `tsvector` RRF) | 3h | DDIA Ch. 3 | [day-06.md](day-06.md) |
-| [ ] | **Day 7** | Bounded Tool-Calling Agent Executor + `web_search` | 3h | AI Eng Ch. 5–6 + Drill 3 | [day-07.md](day-07.md) |
+> **Spec-Driven Two-File Pattern (Week 1 Ready Now):** Each day splits cleanly into:
+> - **`guide.md` (FOR YOU):** Day Objective, Course Theory Bridge, Task Map (`T1`–`T5`), **Your Manual Tasks** (`T1` Design, Diff Review Gates, `T5` Break & Verify) with acceptance criteria, Skills to use, and Day-End Reflection.
+> - **`agent-tasks.md` (FOR CODING ASSISTANT):** Self-contained vertical Task Specs (`T2`, `T3`, `T4`) executed **one task at a time** via the `workbench-task-runner` skill.
+>
+> **Progressive Detail Strategy:** Week 1 (`day-01/` – `day-07/`) is written in full Spec-Driven two-file detail. Right after Day 7 (and Day 14), we split and enrich Weeks 2 and 3 into the exact same `guide.md` + `agent-tasks.md` format based on your live codebase.
 
 ---
 
-## Week 2 — Trace Split, Versioning, Scale & Model Gateway *(Enrich After Day 7)*
+## Week 1 — Core Workbench, Eval Gate, Hybrid RAG & Agent Loop *(Spec-Driven Deep Detail)*
+
+| Done | Day | Day Objective | Time | Course Chapters | Your Guide | Agent Tasks |
+| :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| [ ] | **Day 1** | Tenant-aware FastAPI service + Postgres/Redis + Chat & Upload + thin React UI | 3h | AI Eng Ch. 1 | [day-01/guide.md](day-01/guide.md) | [day-01/agent-tasks.md](day-01/agent-tasks.md) |
+| [ ] | **Day 2** | Dual Packer (Chat + `from-sop`) with `slug`, `if/else`, `human_review` & `missing_tools` | 2h | AI Eng Ch. 2 | [day-02/guide.md](day-02/guide.md) | [day-02/agent-tasks.md](day-02/agent-tasks.md) |
+| [ ] | **Day 3** | Automated Eval Harness (Deterministic + LLM Judge) & immutable `EvalReport` | 2h | AI Eng Ch. 3 + Drill 1 | [day-03/guide.md](day-03/guide.md) | [day-03/agent-tasks.md](day-03/agent-tasks.md) |
+| [ ] | **Day 4** | Latency Middleware, `StepTimer` & Postgres `p50`/`p95`/`p99` Percentiles | 2h | DDIA Ch. 1–2 | [day-04/guide.md](day-04/guide.md) | [day-04/agent-tasks.md](day-04/agent-tasks.md) |
+| [ ] | **Day 5** | Pre-Approval Eval Gate & SME-First Approval (`DRAFT` → `PENDING_DEV_REVIEW`/`APPROVED`) | 2h | AI Eng Ch. 4 + Drill 2 | [day-05/guide.md](day-05/guide.md) | [day-05/agent-tasks.md](day-05/agent-tasks.md) |
+| [ ] | **Day 6** | Multi-Model Postgres Schema & Hybrid RAG (`pgvector` + `tsvector` RRF + Retirement) | 3h | DDIA Ch. 3 | [day-06/guide.md](day-06/guide.md) | [day-06/agent-tasks.md](day-06/agent-tasks.md) |
+| [ ] | **Day 7** | Bounded Tool-Calling Executor (`max_steps=8`), 6 Typed Tools + SearXNG `web_search` | 3h | AI Eng Ch. 5–6 + Drill 3 | [day-07/guide.md](day-07/guide.md) | [day-07/agent-tasks.md](day-07/agent-tasks.md) |
+
+---
+
+## Week 2 — Trace Split, Versioning, Scale & Model Gateway *(Split to 2-File Detail After Day 7)*
 
 | Done | Day | Topic | Time | Course Chapters | Plan File |
 | :---: | :---: | :--- | :---: | :--- | :--- |
@@ -34,7 +36,7 @@ Each day is a **self-contained worksheet** (`day-01.md` … `day-21.md`) contain
 
 ---
 
-## Week 3 — Concurrency, Docker Sandbox, Durability, Streams & Demo *(Enrich After Day 14)*
+## Week 3 — Concurrency, Docker Sandbox, Durability, Streams & Demo *(Split to 2-File Detail After Day 14)*
 
 | Done | Day | Topic | Time | Course Chapters | Plan File |
 | :---: | :---: | :--- | :---: | :--- | :--- |

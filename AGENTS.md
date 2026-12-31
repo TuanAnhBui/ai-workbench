@@ -6,7 +6,8 @@ Read this file before planning or editing code in this repository.
 - **Goal:** Build a 21-day MVP of an Enterprise Agentic Workbench pairing *AI Engineering* + *DDIA* principles, structured so it can later integrate cleanly into a **unified company-wide platform**.
 - **Master Blueprint:** `docs/ARCHITECTURE.md`
 - **Repo & Env Setup:** `docs/REPO_AND_ENV_SETUP.md`
-- **Detailed Daily Plans:** `docs/plan/README.md` (tracker) and `docs/plan/day-01.md` … `docs/plan/day-21.md` (one self-contained worksheet per day).
+- **Detailed Daily Plans:** `docs/plan/README.md` (tracker), Spec-Driven two-file plans `docs/plan/day-01/{guide.md, agent-tasks.md}` … `day-07/` (Week 1), and `day-08.md` … `day-21.md` (progressively split after Day 7 and Day 14).
+- **Workspace Skills:** `.agents/skills/workbench-task-runner/SKILL.md` (execute one vertical Agent Task `T<N>` at a time) and `.agents/skills/workbench-adversarial-review/SKILL.md` (Staff-level diff audit).
 - **Backend Service:** `services/workbench-api/` (Python 3.11+, package `workbench_api` under `src/workbench_api/`, FastAPI, Pydantic v2, async SQLAlchemy 2.0, Alembic, PostgreSQL 16 `pgvector` + `tsvector`, Redis 7).
 - **Reference Frontend:** `apps/workbench-web/` (Vite + React + TypeScript + Tailwind; thin reference client for future frontend-team handoff; communicates strictly over FastAPI REST + SSE).
 - **Contracts:** `contracts/` (`openapi.json`, JSON Schemas, event envelopes).

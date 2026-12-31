@@ -93,7 +93,7 @@ ai-workbench/
     ├── REPO_AND_ENV_SETUP.md
     ├── AI_WORKFLOW_PLAYBOOK.md
     ├── RFC_AI_WORKBENCH.md
-    └── plan/{README.md, day-01.md ... day-21.md}
+    └── plan/{README.md, day-01/{guide.md,agent-tasks.md} ... day-21.md}
 ```
 
 ---
@@ -101,6 +101,6 @@ ai-workbench/
 ## 5. Daily Operating Rhythm (2 Hours / Day)
 
 1. **Morning (15–20 min):** Watch the video in the YouTube companion list, then listen to the day's EPUB chapter + drill.
-2. **Architect (15 min, no AI):** Read today's worksheet `docs/plan/day-XX.md` and fill in its **15-Min Architect Notes** section.
-3. **Build (60 min, with coding assistant):** Use Template 2 from [AI_WORKFLOW_PLAYBOOK.md](AI_WORKFLOW_PLAYBOOK.md) — plan first, implement exact files, run `make test`.
-4. **Break & Verify (45 min):** Run today's intentional **Failure / Verification Test**, inspect Postgres/Redis directly, log 3 bullets at the bottom of `docs/plan/day-XX.md`, and check off the day in `docs/plan/README.md`.
+2. **T1 — Architect (15–20 min, Manual, NO AI):** Read today's `docs/plan/day-XX/guide.md`, author any day fixtures, and fill in **My Design Decisions** (optionally run `/grill-me`).
+3. **T2..T4 — Vertical Agent Tasks (60–90 min):** Execute ONE task at a time from `docs/plan/day-XX/agent-tasks.md` using the `workbench-task-runner` skill (Plan First → Approve → Implement → Task Test → Your Manual Diff Review).
+4. **T5 — Break, Audit & Commit (30–45 min, Manual):** Run `workbench-adversarial-review` on `git diff`, execute manual `curl`/`psql`/`redis-cli`/browser checks + intentional failure tests, log 3 bullets in `guide.md`, check off `docs/plan/README.md`, and commit.
