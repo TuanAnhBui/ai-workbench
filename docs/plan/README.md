@@ -1,5 +1,7 @@
 # AI Workbench — 21-Day Master Build Tracker
 
+> **Always Start With The Big Picture:** Open [VISUAL_ARCHITECTURE_MAP.md](../VISUAL_ARCHITECTURE_MAP.md) to see the full system diagram, how today's brick fits into the whole product, and what real failure today solves!
+
 > **Spec-Driven Two-File Pattern (Week 1 Ready Now):** Each day splits cleanly into:
 > - **`guide.md` (FOR YOU):** Day Objective, Course Theory Bridge, Task Map (`T1`–`T5`), **Your Manual Tasks** (`T1` Design, Diff Review Gates, `T5` Break & Verify) with acceptance criteria, Skills to use, and Day-End Reflection.
 > - **`agent-tasks.md` (FOR CODING ASSISTANT):** Self-contained vertical Task Specs (`T2`, `T3`, `T4`) executed **one task at a time** via the `workbench-task-runner` skill.
