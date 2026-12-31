@@ -1,6 +1,8 @@
 # AI Workbench — 21-Day Master Build Tracker
 
-> **Always Start With The Big Picture:** Open [VISUAL_ARCHITECTURE_MAP.md](../VISUAL_ARCHITECTURE_MAP.md) to see the full system diagram, how today's brick fits into the whole product, and what real failure today solves!
+> **Interactive Mission Control (Zero Setup — Works Offline in Chrome/Edge):** Open [`project-management/workbench-dashboard.html`](../../project-management/workbench-dashboard.html) to click any Day (`Day 1`–`21`), zoom **L0 (4 Pillars) → L1 (Components) → L2 (Deep Internals) → Full Expanded Map**, check off tasks/days (turning completed boxes green), and view each day's capabilities & test packs.
+
+> **Always Start With The Big Picture:** Open [VISUAL_ARCHITECTURE_MAP.md](../VISUAL_ARCHITECTURE_MAP.md) to see the static Mermaid diagrams and "What Breaks Without Today?" story.
 
 > **Spec-Driven Two-File Pattern (Week 1 Ready Now):** Each day splits cleanly into:
 > - **`guide.md` (FOR YOU):** Day Objective, Course Theory Bridge, Task Map (`T1`–`T5`), **Your Manual Tasks** (`T1` Design, Diff Review Gates, `T5` Break & Verify) with acceptance criteria, Skills to use, and Day-End Reflection.

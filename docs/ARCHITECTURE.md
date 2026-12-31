@@ -1,7 +1,8 @@
 # Enterprise Agentic Workbench — Master Architecture & Capstone Blueprint
 
 This document is the shared technical contract for the 21-day build plan:
-- **[Start Here — Visual Architecture Map (The Big Picture & 3-Week Evolution)](VISUAL_ARCHITECTURE_MAP.md)**
+- **[Interactive Mission Control (Zoomable L0→L1→L2 Architecture + 21-Day Tracker)](../project-management/workbench-dashboard.html)**
+- **[Visual Architecture Map (Mermaid Diagrams & Day-by-Day Story)](VISUAL_ARCHITECTURE_MAP.md)**
 - [Day 0: Repo Structure & Environment Setup](REPO_AND_ENV_SETUP.md)
 - [Daily Human + Coding Assistant Playbook](AI_WORKFLOW_PLAYBOOK.md)
 - [21-Day Master Build Tracker & Daily Plans (`day-01.md` … `day-21.md`)](plan/README.md)

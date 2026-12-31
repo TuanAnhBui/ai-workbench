@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinical AI Workbench — 21-Day Interactive Architecture & Project Control Center</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #12192d;
+      --surface-2: #18223b;
+      --surface-hover: #1f2c4c;
+      --border: #263456;
+      --text: #e8eefc;
+      --muted: #93a4c7;
+      --code-bg: #0d1426;
+      --code-text: #7dd3fc;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --green-border: rgba(34, 197, 94, 0.5);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.5);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
+      --red: #ef4444;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-hover: #eef2ff;
+      --border: #dbe3f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --code-bg: #f1f5f9;
+      --code-text: #0369a1;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.11);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.11);
+      --green-border: rgba(22, 163, 74, 0.45);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.11);
+      --amber-border: rgba(217, 119, 6, 0.45);
+      --purple: #9333ea;
+      --purple-soft: rgba(147, 51, 234, 0.11);
+      --red: #dc2626;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    button { font-family: inherit; cursor: pointer; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      padding: 6px 11px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary); background: var(--surface-hover); }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.primary:hover { opacity: 0.92; }
+    .btn.green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn.danger { color: var(--red); }
+
+    /* Progress Strip */
+    .progress-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .progress-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px; }
+    .bar-wrap { flex: 1; max-width: 340px; height: 9px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--green)); transition: width 0.25s ease; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 99px; margin-right: 5px; vertical-align: middle; }
+    .dot.done { background: var(--green); }
+    .dot.partial { background: var(--amber); }
+    .dot.active { background: var(--primary); }
+    .dot.pending { background: var(--border); }
+
+    /* Day Timeline Ribbon */
+    .day-ribbon {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .week-row { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .week-label {
+      flex-shrink: 0; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--muted); width: 108px;
+    }
+    .day-pill {
+      flex-shrink: 0; padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
+    }
+    .day-pill:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .day-pill.completed { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .day-pill.partial { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .day-pill.selected { box-shadow: 0 0 0 2px var(--primary); border-color: var(--primary); }
+
+    /* Main Workspace Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+      gap: 16px;
+      padding: 16px 18px 36px;
+      max-width: 1600px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    @media (max-width: 1040px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Left Canvas Card */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface-2);
+    }
+    .panel-body { padding: 16px; }
+
+    /* Zoom & Mode Controls */
+    .seg-group {
+      display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+      background: var(--bg);
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 6px 10px; font-size: 12px; font-weight: 600;
+    }
+    .seg-btn.active { background: var(--primary); color: #fff; }
+    .breadcrumb {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--muted); margin-bottom: 14px;
+    }
+    .crumb-link {
+      background: none; border: none; padding: 0; color: var(--primary); font-size: 12px; font-weight: 600;
+    }
+    .crumb-link:hover { text-decoration: underline; }
+
+    /* L0 Pillar Cards */
+    .l0-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .pillar-card {
+      position: relative; text-align: left; width: 100%;
+      border: 2px solid var(--border); border-radius: 12px;
+      background: var(--surface-2); padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: all 0.16s ease;
+    }
+    .pillar-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .pillar-card.status-done { background: var(--green-soft); border-color: var(--green-border); }
+    .pillar-card.status-partial { background: var(--amber-soft); border-color: var(--amber-border); }
+    .pillar-card.day-hit { box-shadow: 0 0 0 3px var(--primary-soft), 0 0 0 2px var(--primary); }
+    .pillar-card.dimmed { opacity: 0.36; }
+    .pillar-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .pillar-num {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 2px 7px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+    }
+    .pillar-title { font-size: 16px; font-weight: 700; color: var(--text); margin: 2px 0 0; }
+    .pillar-desc { font-size: 12.5px; color: var(--muted); margin: 0; }
+    .mini-bar { height: 6px; border-radius: 99px; background: var(--bg); overflow: hidden; border: 1px solid var(--border); }
+    .mini-bar > div { height: 100%; background: var(--green); transition: width 0.25s ease; }
+    .pillar-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .zoom-hint { font-size: 12px; font-weight: 600; color: var(--primary); }
+
+    /* L1 Component Cards */
+    .l1-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .comp-card {
+      text-align: left; width: 100%;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      background: var(--surface-2); padding: 13px;
+      display: flex; flex-direction: column; gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .comp-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .comp-card.status-done { background: var(--green-soft); border-color: var(--green-border); }
+    .comp-card.status-partial { background: var(--amber-soft); border-color: var(--amber-border); }
+    .comp-card.day-hit { box-shadow: 0 0 0 2px var(--primary); border-color: var(--primary); }
+    .comp-card.dimmed { opacity: 0.34; }
+    .comp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .comp-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+    }
+    .badge.green { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .badge.amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .badge.blue { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .badge.purple { background: var(--purple-soft); border-color: var(--purple); color: var(--purple); }
+    .comp-plain { font-size: 12px; color: var(--muted); margin: 0; }
+
+    /* L2 Deep View */
+    .l2-box {
+      border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2);
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .l2-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .info-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    }
+    .info-card h4 { margin: 0 0 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .info-card p, .info-card div { margin: 0; font-size: 12.5px; color: var(--text); }
+
+    /* Full Expanded View */
+    .expanded-pillar {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 14px;
+      background: var(--bg);
+    }
+    .expanded-pillar-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+      padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .l2-inline-meta {
+      margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border);
+      font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 3px;
+    }
+
+    /* Right Day Inspector */
+    .inspector { position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow-y: auto; }
+    .day-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .day-title-row h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .section-block { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .section-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .objective-box {
+      background: var(--primary-soft); border: 1px solid var(--primary); border-radius: 8px;
+      padding: 10px 12px; font-size: 13px; color: var(--text);
+    }
+    .task-item {
+      display: flex; align-items: flex-start; gap: 8px; padding: 7px 9px;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
+      margin-bottom: 6px; font-size: 12.5px;
+    }
+    .task-item.done { background: var(--green-soft); border-color: var(--green-border); }
+    .task-item input[type="checkbox"] { margin-top: 2px; accent-color: var(--green); width: 15px; height: 15px; cursor: pointer; }
+    .cap-list { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--text); }
+    .cap-list li { margin-bottom: 4px; }
+    .cmd-box {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-size: 12px; color: var(--code-text);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; word-break: break-all;
+    }
+    .skill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .flow-arrow { text-align: center; font-size: 12px; color: var(--muted); margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>Clinical AI Workbench — 21-Day Architecture &amp; Project Control Center</h1>
+      <p>Click any Day to spotlight its components · Zoom L0 (Big Picture) → L1 (Components) → L2 (Deep Internals) · Progress auto-saves offline</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn" onclick="exportProgress()">Export JSON</button>
+      <button class="btn" onclick="document.getElementById('import-file').click()">Import JSON</button>
+      <input id="import-file" type="file" accept=".json" style="display:none" onchange="importProgress(event)" />
+      <button class="btn" onclick="toggleTheme()" id="theme-btn">Light Mode</button>
+      <button class="btn danger" onclick="resetProgress()">Reset</button>
+    </div>
+  </header>
+
+  <!-- Global Progress Bar & Status Legend -->
+  <section class="progress-strip">
+    <div class="progress-left">
+      <strong id="progress-text" style="font-size:13px;">0 / 21 Days Completed (0%)</strong>
+      <div class="bar-wrap"><div class="bar-fill" id="progress-bar" style="width:0%"></div></div>
+      <span id="comp-progress-text" style="font-size:12px;color:var(--muted);"></span>
+    </div>
+    <div class="legend">
+      <span><span class="dot done"></span>Completed</span>
+      <span><span class="dot partial"></span>In Progress / Partial</span>
+      <span><span class="dot active"></span>Selected Day Target</span>
+      <span><span class="dot pending"></span>Upcoming</span>
+    </div>
+  </section>
+
+  <!-- 21-Day Timeline Selector -->
+  <section class="day-ribbon" id="day-ribbon"></section>
+
+  <!-- Main Workspace -->
+  <main class="main-grid">
+    <!-- LEFT: Zoomable Architecture Canvas -->
+    <section class="panel">
+      <div class="panel-head">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <span style="font-size:12px;font-weight:700;color:var(--muted);">ZOOM:</span>
+          <div class="seg-group">
+            <button class="seg-btn" id="zoom-l0" onclick="setZoom('L0')">L0 · Big Picture (4 Pillars)</button>
+            <button class="seg-btn" id="zoom-l1" onclick="setZoom('L1')">L1 · Pillar Zoom</button>
+            <button class="seg-btn" id="zoom-l2" onclick="setZoom('L2')">L2 · Deep Detail</button>
+            <button class="seg-btn" id="zoom-all" onclick="setZoom('ALL')">Expand Full Map (All L2)</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;font-weight:700;color:var(--muted);">HIGHLIGHT:</span>
+          <div class="seg-group">
+            <button class="seg-btn" id="mode-only" onclick="setMode('only')">Only Day <span class="sel-day-num">1</span></button>
+            <button class="seg-btn" id="mode-cum" onclick="setMode('cumulative')">Up to Day <span class="sel-day-num">1</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="breadcrumb" id="breadcrumb"></div>
+        <div id="arch-canvas"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Day Inspector, Capabilities, Tasks & Test Pack -->
+    <aside class="panel inspector" id="day-inspector"></aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. ARCHITECTURE HIERARCHY: L0 Pillars -> L1 Components -> L2 Deep Details
+    // =========================================================================
+    const PILLARS = [
+      {
+        id: 'p1', num: 'Pillar 1', title: 'User Workspace',
+        plain: 'The thin browser screens where Clinical Specialists, Lead SMEs, Developers, and Admins interact with the platform over clean REST + SSE APIs.',
+        flowHint: 'Future Branded Frontend Handoff (apps/workbench-web)'
+      },
+      {
+        id: 'p2', num: 'Pillar 2', title: 'Workflow Studio & Governance',
+        plain: 'Turns messy chats or SOP files into strict, tested, SME-approved workflows, protects every tenant and role, and versions every tool safely.',
+        flowHint: 'Control Plane (FastAPI + B-Tree Postgres)'
+      },
+      {
+        id: 'p3', num: 'Pillar 3', title: 'AI Execution & Safety Engine',
+        plain: 'Runs approved clinical workflows accurately, searches active guidelines, masks PHI, cages untrusted code in Docker, and survives worker crashes.',
+        flowHint: 'Runtime Plane (AKS Worker + Sandbox Seams)'
+      },
+      {
+        id: 'p4', num: 'Pillar 4', title: 'Memory, Search & Learning Events',
+        plain: 'Stores structured data, hybrid vectors, fast caches, self-hosted web search, real-time event streams, and clean datasets for future distillation.',
+        flowHint: '100% Local Docker in v1 (Postgres · Redis · SearXNG)'
+      }
+    ];
+
+    const COMPONENTS = [
+      // P1: User Workspace
+      {
+        id: 'c-ui-chat', pillar: 'p1', days: [1, 2, 5],
+        title: 'Authoring & SME Approval UI',
+        short: 'Chat, upload SOP/notes, pack draft workflows, inspect eval breakdown, SME approve.',
+        mechanisms: 'Vite + React + TS + Tailwind; typed fetch client injecting X-Tenant-Id / X-User-Id / X-User-Role; color-coded deterministic / llm / human_review steps + missing_tools badges.',
+        contracts: 'POST /sessions, /uploads, /chat, /pack, /workflows/from-sop, /eval, /approve',
+        files: 'apps/workbench-web/src/api/client.ts, src/pages/WorkbenchChat.tsx',
+        breaks: 'Non-tech clinical specialists have no visual interface to upload SOPs, inspect steps, or see why an eval blocked approval.',
+        aksSeam: 'Replaced by your dedicated Frontend Team using contracts/openapi.json + dedicated /workflows/:slug pages.'
+      },
+      {
+        id: 'c-ui-runner', pillar: 'p1', days: [7, 19, 20],
+        title: 'Approved Workflow Runner & Live SSE UI',
+        short: 'Pick an Approved Workflow, upload a new batch, watch live step-by-step progress & submit feedback.',
+        mechanisms: 'fetch() SSE streaming consumer (supports custom tenant/role headers unlike EventSource), multi-format output viewer (JSON/CSV/Markdown), thumbs-up/down + annotation edit form.',
+        contracts: 'POST /workflows/{id}/run, GET /runs/{id}/stream (SSE), POST /runs/{id}/feedback',
+        files: 'apps/workbench-web/src/pages/WorkflowRunner.tsx',
+        breaks: 'Clinical users stare at frozen spinners during 30–60s runs and have no easy way to feed annotation corrections back into evals.',
+        aksSeam: 'Dynamic schema-driven pages (/workflows/:slug) driven by WorkflowSpec.input_schema & ui_config.'
+      },
+      {
+        id: 'c-ui-dev', pillar: 'p1', days: [16],
+        title: 'Developer Sandbox Review Queue UI',
+        short: 'Developers inspect SME-approved workflows waiting on custom tools, test in Docker sandbox & promote.',
+        mechanisms: 'Lists ToolReviewRequests queued by SME approvals; displays drafted Python code + JSON schema; triggers live sandbox execution and Approve/Reject actions.',
+        contracts: 'GET /tools/review-requests, POST /tools/{id}/test-sandbox, /promote, /reject',
+        files: 'apps/workbench-web/src/pages/ToolReview.tsx',
+        breaks: 'Developers have no clear queue of SME-vetted custom tools or safe one-click sandbox verification before production promotion.',
+        aksSeam: 'Integrates cleanly into internal developer portal / GitOps review flow.'
+      },
+      {
+        id: 'c-ui-admin', pillar: 'p1', days: [4, 9, 20],
+        title: 'Admin Metrics, Users/Roles & Audit UI',
+        short: 'View p50/p95/p99 latency, distillation candidates, manage 4 user roles, and inspect audit logs.',
+        mechanisms: 'Latency percentile cards, distillation readiness table, 4-role assignment CRUD (user/sme/developer/admin), and immutable clinical chain-of-custody log viewer.',
+        contracts: 'GET /metrics/latency, /admin/candidates, /admin/users, /audit',
+        files: 'apps/workbench-web/src/pages/AdminMetrics.tsx',
+        breaks: 'Admins cannot assign SME/Developer roles, spot tail-latency regressions, or inspect clinical provenance audits.',
+        aksSeam: 'Role assignment swaps to Entra ID groups; metrics feed Grafana/Prometheus.'
+      },
+
+      // P2: Workflow Studio & Governance
+      {
+        id: 'c-auth', pillar: 'p2', days: [1, 12, 20],
+        title: 'Pluggable Identity, Tenant Isolation & 4-Role RBAC',
+        short: 'Single auth boundary enforcing tenant_id on every query and 4-role permissions (user, sme, developer, admin).',
+        mechanisms: 'IdentityContext via get_identity(); TenantMixin (tenant_id NOT NULL); scoped_select(); primary-read session seam for approval checks; composable require_role() dependencies.',
+        contracts: 'Headers X-Tenant-Id / X-User-Id / X-User-Role; 401/403/404 enforcement; /admin/users',
+        files: 'auth/provider.py, db/base.py, db/scoping.py, db/session.py',
+        breaks: 'Cross-tenant clinical data leaks (Tenant B sees Tenant A notes), unauthorized self-approval, or stale replica approval reads.',
+        aksSeam: '1-file JWT/OIDC swap in auth/provider.py + 2-line PostgreSQL RLS hook (SET LOCAL app.current_tenant_id).'
+      },
+      {
+        id: 'c-packer', pillar: 'p2', days: [1, 2],
+        title: 'Chat + SOP Dual Packer & Ingestion',
+        short: 'Turns multi-turn chats (honoring latest overrides) or 1 uploaded SOP into strict WorkflowSpec + missing_tools.',
+        mechanisms: 'BlobStore interface for raw files; structured LLM output (temperature=0) with max-2 Pydantic validation retry loop; declarative StepCondition (no eval()); tool-gap matching.',
+        contracts: 'POST /sessions/{id}/pack, POST /workflows/from-sop, GET /workflows/by-slug/{slug}; contracts/workflow_spec.schema.json',
+        files: 'services/blob_store.py, services/chat.py, services/packer.py, schemas/workflow.py',
+        breaks: 'Clinical specialists stay stuck re-typing long prompts with inconsistent structure and no visibility into missing tools.',
+        aksSeam: 'LocalBlobStore -> AzureBlobStore; workflow_spec.schema.json shared with Frontend Team.'
+      },
+      {
+        id: 'c-eval-gate', pillar: 'p2', days: [3, 5],
+        title: 'Eval Harness & SME-First Approval Gate',
+        short: 'Deterministic + LLM-judge testing gating Lead SME approval (APPROVED fast-path vs. PENDING_DEV_REVIEW).',
+        mechanisms: 'jsonschema + clinical numeric invariants + 1–5 rubric judge; append-only EvalReport; atomic state machine (DRAFT -> APPROVED or PENDING_DEV_REVIEW + ToolReviewRequest rows).',
+        contracts: 'POST /workflows/{id}/eval, GET /evals, POST /workflows/{id}/approve (400/403/200)',
+        files: 'services/evals.py, services/workflows.py, fixtures/eval_cases.json',
+        breaks: 'Hallucinated/broken clinical workflows reach production, or developers waste time reviewing tools for SME-rejected drafts.',
+        aksSeam: 'Same decoupled EvalRunner runs inside GitHub Actions CI/CD in Month 2.'
+      },
+      {
+        id: 'c-registry-occ', pillar: 'p2', days: [10, 15, 20],
+        title: 'Immutable Tool Registry, OCC & Audit Chain',
+        short: 'Versioned v1/v2 tools (global/tenant, HTTP/MCP), 409 optimistic locking, idempotent writes & clinical audit log.',
+        mechanisms: 'UNIQUE(tenant_id, name, version) rejecting in-place edits (409); ToolAdapter protocol; atomic SQL WHERE version_lock = :expected; ON CONFLICT DO NOTHING idempotency; append-only AuditLog.',
+        contracts: 'GET/POST /tools/{name}/versions, /check-compat, PATCH /workflows/{id} (409), GET /audit',
+        files: 'services/tool_registry.py, services/idempotency.py, services/audit.py, scripts/check_tool_compat.py',
+        breaks: 'Schema updates break 50 saved workflows, concurrent edits clobber each other, retries duplicate emails/tickets, and auditors lack chain of custody.',
+        aksSeam: 'ToolAdapter connects directly to real company MCP servers & internal REST APIs.'
+      },
+
+      // P3: AI Execution & Safety Engine
+      {
+        id: 'c-rag', pillar: 'p3', days: [6],
+        title: 'Hybrid RAG & Guideline Retirement',
+        short: 'Fuses semantic pgvector + exact BM25 tsvector via RRF with SQL pre-filtering so retired SOPs never leak.',
+        mechanisms: '400-token/50-overlap chunking; Vector(1536) HNSW + TSVECTOR GIN; SQL CTE pre-filter WHERE tenant_id=:t AND is_active=true; RRF 1/(60+rank); atomic document+chunk retirement.',
+        contracts: 'POST /rag/search, PATCH /documents/{doc_id}/retire',
+        files: 'services/rag.py, routers/rag.py, fixtures/clinical_sop_v2.txt',
+        breaks: 'Long SOP PDFs blow prompt limits, pure vector misses exact drug/ICD codes, and outdated clinical guidelines silently poison outputs.',
+        aksSeam: 'Scales to HNSW tuning + incremental Dagster sync in Month 3.'
+      },
+      {
+        id: 'c-executor', pillar: 'p3', days: [4, 7, 17, 18],
+        title: 'Bounded Executor, StepTimer & Durable Worker',
+        short: 'Runs approved workflows (max_steps=8, if/else, SME review pause) with step checkpoints, fencing tokens & crash recovery.',
+        mechanisms: 'ToolRetriever top-K; safe operator StepCondition; StepTimer (time.perf_counter); AWAITING_REVIEW HITL confirm; run_steps UNIQUE(run_id, step_index) + atomic WHERE fencing_token=:token; standalone workbench-worker.',
+        contracts: 'POST /workflows/{id}/run, /runs/{id}/confirm, /runs/{id}/resume; GET /metrics/latency',
+        files: 'services/executor.py, services/retry.py, middleware/latency.py, worker.py',
+        breaks: 'Infinite agent loops burn tokens; tail latency stays hidden; worker crashes re-run completed steps; zombie workers corrupt state.',
+        aksSeam: 'Same container image deploys on AKS as workbench-api (HPA) + workbench-worker (KEDA).'
+      },
+      {
+        id: 'c-gateway', pillar: 'p3', days: [14, 17],
+        title: 'Unified Model Gateway & PHI/Injection Guardrails',
+        short: 'Single LLM chokepoint: KV prefix ordering, fast/strong routing, Redis cache, injection block & reversible PHI masking.',
+        mechanisms: 'Static SOP/tools at prompt top; task routing (fast vs strong); tenant-scoped Redis cache; InjectionDetector; reversible PIIMasker vault protecting BOTH LLM and web_search calls.',
+        contracts: 'GET /metrics/gateway (cache_hit, model_routed, cost savings); GUARDRAIL_INJECTION_BLOCKED (400)',
+        files: 'llm/gateway.py, llm/guardrails.py',
+        breaks: 'Repeated batches burn 10x cost/latency, prompt injections hijack tools, and synthetic patient MRN/SSN leaks to LLM or search.',
+        aksSeam: 'Swaps to Azure OpenAI BAA zero-retention endpoint + self-hosted vLLM shadow models.'
+      },
+      {
+        id: 'c-sandbox', pillar: 'p3', days: [16],
+        title: 'Docker Sandbox Runner & Promotion Handshake',
+        short: 'Executes AI-drafted unapproved Python tools inside a locked container; promoting final tool flips workflow to APPROVED.',
+        mechanisms: 'docker run --rm --network=none --read-only --memory=256m --cpus=0.5 --pids-limit=64 --user 65534:65534; 5s wall-clock kill; zero host env vars; auto-promotes PENDING_DEV_REVIEW -> APPROVED.',
+        contracts: 'POST /tools/draft, /tools/{id}/test-sandbox, /tools/{id}/promote, /reject',
+        files: 'services/sandbox.py, routers/tools.py, fixtures/malicious_tool.py',
+        breaks: 'Untrusted AI-generated Python code could call external URLs, read LLM_API_KEY/DATABASE_URL from os.environ, write disk, or infinite-loop.',
+        aksSeam: 'Swaps DockerSandboxRunner -> Azure Container Apps Dynamic Sessions on AKS (never mount docker.sock!).'
+      },
+
+      // P4: Memory, Search & Learning Events
+      {
+        id: 'c-pg', pillar: 'p4', days: [1, 6, 12, 15, 18, 20],
+        title: 'PostgreSQL 16 + pgvector (Unified Local DB)',
+        short: 'Transactional control plane, JSONB specs, pgvector/tsvector Hybrid RAG, durable checkpoints & immutable audit log.',
+        mechanisms: 'pgvector/pgvector:pg16 container; isolated workbench + workbench_test DBs; async SQLAlchemy 2.0 + async Alembic; SQL percentile_cont + RRF + atomic OCC/fencing.',
+        contracts: 'DATABASE_URL (dev: workbench, test: workbench_test)',
+        files: 'infra/docker-compose.yml, db/models.py, alembic/',
+        breaks: 'Fragmented databases slow MVP builds and break atomic transactions across workflow approvals, idempotency, and checkpoints.',
+        aksSeam: 'Swaps via DATABASE_URL to Azure Database for PostgreSQL + RLS in Month 2.'
+      },
+      {
+        id: 'c-redis', pillar: 'p4', days: [13, 14, 19, 20],
+        title: 'Redis 7 (Rate Limits, Cache & Event Streams)',
+        short: 'Per-tenant sliding-window rate limits, LLM cache, real-time event streams for SSE + analytics, and 0-0 view replay.',
+        mechanisms: 'Tenant-prefixed keys (tenant:{t}:...); atomic sorted-set rate limiter + TenantPlan quotas; Redis Streams XADD / XREADGROUP multi-consumer fan-out; POST /admin/rebuild-analytics replay.',
+        contracts: 'contracts/events.schema.json; GET /runs/{id}/stream, /metrics/realtime, POST /admin/rebuild-analytics',
+        files: 'middleware/rate_limit.py, services/events.py, infra/docker-compose.yml',
+        breaks: 'Noisy tenants starve others, repeated runs aren’t cached, UI has no live progress, and derived analytics cannot be rebuilt from the log.',
+        aksSeam: 'Bridges events.schema.json to Azure Event Hubs / Kafka -> Bronze/Silver/Gold Lakehouse.'
+      },
+      {
+        id: 'c-searxng', pillar: 'p4', days: [7, 17],
+        title: 'Self-Hosted SearXNG Web Search',
+        short: 'Your own local Docker search engine for external clinical/reference lookup—zero 3rd-party search API keys.',
+        mechanisms: 'searxng/searxng:latest with infra/searxng/settings.yml enabling formats:[html,json]; SearchProvider protocol via httpx.AsyncClient(timeout=5.0); deterministic mock in LLM_MOCK_MODE=true; PHI-scrubbed queries.',
+        contracts: 'GET http://localhost:8080/search?q=...&format=json; Built-in web_search tool',
+        files: 'infra/searxng/settings.yml, infra/docker-compose.yml, tools/builtin.py',
+        breaks: 'Agents cannot verify external references or get locked into paid 3rd-party search SaaS leaking raw queries.',
+        aksSeam: 'Paired with direct NCBI PubMed + openFDA clinical literature tool in Month 2.'
+      },
+      {
+        id: 'c-flywheel', pillar: 'p4', days: [8, 9, 11, 20],
+        title: 'Async Trace Store & Distillation Flywheel',
+        short: 'Non-blocking append-only trace writer, distillation readiness classifier, and PII-redacted JSONL dataset exporter.',
+        mechanisms: 'asyncio.Queue batch writer (200ms / 50 events) drained in FastAPI lifespan -> execution_traces + rotating JSONL; distillation heuristic; regex PII scrubber + 0.92 Jaccard near-dedup + SME feedback merge.',
+        contracts: 'GET /admin/candidates; CLI scripts/export_dataset.py -> data/exports/dataset.jsonl',
+        files: 'services/traces.py, services/candidates.py, services/dataset_export.py, scripts/export_dataset.py',
+        breaks: 'Synchronous trace writes stall UI reads, and valuable production runs + SME edits never compound into cheaper, better models.',
+        aksSeam: 'Feeds Month 2 Bronze -> Silver -> Gold dbt Lakehouse & DSPy/LoRA distillation.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. ALL 21 DAYS: Objectives, Tasks (YOU vs AGENT), Capabilities, Test Packs
+    // =========================================================================
+    const DAYS = [
+      {
+        day: 1, week: 1, hours: '3h', title: 'Service Skeleton, Identity & Chat/Upload API',
+        chapters: 'AI Eng Ch. 1',
+        objective: 'Have a working local AI Workbench where a clinical specialist can open a browser, upload clinical SOP/note files, have a multi-turn chat with an AI that reads those files, and reload the history anytime.',
+        components: ['c-ui-chat', 'c-auth', 'c-packer', 'c-pg'],
+        guide: 'docs/plan/day-01/guide.md', agentTasks: 'docs/plan/day-01/agent-tasks.md',
+        capabilities: [
+          'Running backend service with live Postgres + Redis health checks (/healthz, /readyz)',
+          'Pluggable IdentityContext (tenant_id, user_id, 4 roles) & BlobStore seam',
+          'Multi-turn chat + .txt/.csv/.pdf upload with extracted text in Postgres',
+          'Working Vite + React chat screen & exported contracts/openapi.json'
+        ],
+        testPack: {
+          file: 'tests/test_health.py + tests/test_day_01.py',
+          cmd: 'make migrate && make test && make openapi',
+          scenario: 'Upload clinical_sop_v1.txt + clinical_notes_batch1.csv, run 5-turn chat, reload 10 messages; verify bad .exe upload -> 400 and unknown session -> 404.'
+        },
+        skills: ['grill-me (T1)', 'workbench-task-runner (T2–T4)', 'modern-web-guidance (T4)', '/browser (T4)', 'workbench-adversarial-review (T5)'],
+        tasks: [
+          { id: 'd1-t1', owner: 'YOU', text: 'T1: Verify Docker infra, author synthetic clinical_sop_v1.txt + clinical_notes_batch1.csv & Design Decisions' },
+          { id: 'd1-t2', owner: 'AGENT', text: 'T2: Core Service Spine (config, auth/provider, db, async Alembic, /healthz, /readyz, conftest.py)' },
+          { id: 'd1-t3', owner: 'AGENT', text: 'T3: Chat + File Upload Vertical Slice (llm/client, BlobStore, chat router/service, test_day_01.py)' },
+          { id: 'd1-t4', owner: 'AGENT', text: 'T4: Thin Reference UI (Vite + React WorkbenchChat.tsx)' },
+          { id: 'd1-t5', owner: 'YOU', text: 'T5: Break (400/404), Adversarial Audit, inspect psql & commit' }
+        ]
+      },
+      {
+        day: 2, week: 1, hours: '2h', title: 'Dual Packer: Chat & SOP-to-Workflow (from-sop)',
+        chapters: 'AI Eng Ch. 2',
+        objective: 'Turn either a messy multi-turn chat (honoring latest overrides) or a single uploaded SOP file into a clean saved draft workflow showing steps, conditional rules, matched tools, and missing tools.',
+        components: ['c-ui-chat', 'c-packer'],
+        guide: 'docs/plan/day-02/guide.md', agentTasks: 'docs/plan/day-02/agent-tasks.md',
+        capabilities: [
+          'Strict WorkflowSpec JSON with slug, input/output schemas (for future /workflows/:slug pages)',
+          'Safe declarative StepCondition (if/else without eval()) & human_review step type',
+          'Dual authoring: POST /sessions/{id}/pack AND POST /workflows/from-sop',
+          'Automatic matched_tools vs. missing_tools gap report'
+        ],
+        testPack: {
+          file: 'tests/test_workflow_schema.py + tests/test_day_02.py',
+          cmd: 'make migrate && make test && make openapi',
+          scenario: 'Contradiction Test: 10-turn chat sets 250mg on turn 2 and overrides to 500mg on turn 7 -> packed spec reflects ONLY 500mg; SOP upload detects missing dosage_unit_normalizer.'
+        },
+        skills: ['grill-me (T1)', 'workbench-task-runner + tdd (T2)', 'workbench-task-runner (T3–T4)', 'modern-web-guidance (T4)', 'workbench-adversarial-review (T5)'],
+        tasks: [
+          { id: 'd2-t1', owner: 'YOU', text: 'T1: Design WorkflowSpec validators, StepCondition ops & 10-turn contradiction scenario' },
+          { id: 'd2-t2', owner: 'AGENT', text: 'T2: WorkflowSpec Pydantic schemas, workflows/versions migration & workflow_spec.schema.json' },
+          { id: 'd2-t3', owner: 'AGENT', text: 'T3: Dual PackerService (pack + from-sop, temperature=0, retry loop) & /workflows routes' },
+          { id: 'd2-t4', owner: 'AGENT', text: 'T4: Pack & Upload-SOP buttons + step/gap preview in WorkbenchChat.tsx' },
+          { id: 'd2-t5', owner: 'YOU', text: 'T5: Review packer.py diff, test /from-sop + /by-slug, audit & commit' }
+        ]
+      },
+      {
+        day: 3, week: 1, hours: '2h', title: 'Eval Harness Foundation (+ Drill 1)',
+        chapters: 'AI Eng Ch. 3 + Drill 1',
+        objective: 'Automatically test any draft clinical workflow against 3 synthetic cases and save a permanent pass/fail report catching missing clinical fields or broken math deterministically.',
+        components: ['c-eval-gate'],
+        guide: 'docs/plan/day-03/guide.md', agentTasks: 'docs/plan/day-03/agent-tasks.md',
+        capabilities: [
+          'DeterministicEvaluator checking JSON Schema, evidence_quote & numeric bounds',
+          'LLMJudgeEvaluator scoring SOP faithfulness (1–5) with structured rationale',
+          'Immutable append-only EvalReport history via POST/GET /workflows/{id}/eval'
+        ],
+        testPack: {
+          file: 'tests/test_evaluators.py + tests/test_day_03.py',
+          cmd: 'make migrate && make test && make openapi',
+          scenario: 'Intentional Break: omit required evidence_quote or violate severe_adverse_events <= total_notes -> fails deterministically with schema_errors >= 1 and passed == False.'
+        },
+        skills: ['grill-me (T1)', 'workbench-task-runner + tdd (T2)', 'workbench-task-runner (T3)', 'workbench-adversarial-review (T4)'],
+        tasks: [
+          { id: 'd3-t1', owner: 'YOU', text: 'T1: Author fixtures/eval_cases.json (3 synthetic clinical cases) & 1–5 rubric' },
+          { id: 'd3-t2', owner: 'AGENT', text: 'T2: eval_reports migration + decoupled DeterministicEvaluator & LLMJudgeEvaluator' },
+          { id: 'd3-t3', owner: 'AGENT', text: 'T3: EvalRunner service + POST/GET /workflows/{id}/eval + test_day_03.py' },
+          { id: 'd3-t4', owner: 'YOU', text: 'T4: Verify intentional-break failure, inspect eval_reports in psql, audit & commit' }
+        ]
+      },
+      {
+        day: 4, week: 1, hours: '2h', title: 'Latency Percentiles & Observability',
+        chapters: 'DDIA Ch. 1–2',
+        objective: 'See how fast the workbench truly feels to users—including the slowest 5% and 1% of runs—and prove firsthand how occasional slow steps amplify end-to-end tail latency.',
+        components: ['c-ui-admin', 'c-executor'],
+        guide: 'docs/plan/day-04/guide.md', agentTasks: 'docs/plan/day-04/agent-tasks.md',
+        capabilities: [
+          'HTTP timing middleware (X-Process-Time-Ms) & reusable monotonic StepTimer',
+          'Real PostgreSQL percentile_cont p50 / p95 / p99 endpoint',
+          'AdminMetrics.tsx latency card displaying typical vs. tail latency'
+        ],
+        testPack: {
+          file: 'tests/test_step_timer.py + tests/test_day_04.py',
+          cmd: 'make migrate && make test && make openapi',
+          scenario: 'Tail Latency Amplification: 30 runs x 5 steps (~50ms) with 3,000ms delay on 10% of tool calls -> proves p50 < 400ms while p95 spikes > 3,000ms.'
+        },
+        skills: ['workbench-task-runner (T2–T4)', 'modern-web-guidance (T4)', '/browser (T4)', 'workbench-adversarial-review (T5)'],
+        tasks: [
+          { id: 'd4-t1', owner: 'YOU', text: 'T1: Compute 5-step tail probability by hand (1 - 0.9^5 = 41%) & define target SLOs' },
+          { id: 'd4-t2', owner: 'AGENT', text: 'T2: step_metrics migration, HTTP latency middleware & StepTimer (time.perf_counter)' },
+          { id: 'd4-t3', owner: 'AGENT', text: 'T3: Postgres percentile_cont GET /metrics/latency + tail-amplification test' },
+          { id: 'd4-t4', owner: 'AGENT', text: 'T4: AdminMetrics.tsx p50/p95/p99 latency card' },
+          { id: 'd4-t5', owner: 'YOU', text: 'T5: Record p50 vs p95 numbers for Day 21 RFC, curl -i check, audit & commit' }
+        ]
+      },
+      {
+        day: 5, week: 1, hours: '2h', title: 'Eval Gate & SME-First Approval (+ Drill 2)',
+        chapters: 'AI Eng Ch. 4 + Drill 2',
+        objective: 'Ensure no draft clinical workflow goes live without passing automated tests and getting Lead SME sign-off—auto-queuing developer reviews if custom tools are missing.',
+        components: ['c-ui-chat', 'c-eval-gate'],
+        guide: 'docs/plan/day-05/guide.md', agentTasks: 'docs/plan/day-05/agent-tasks.md',
+        capabilities: [
+          'Server-side Eval Gate blocking approval unless schema_errors==0 & rubric>=4.0',
+          'SME-First state machine: DRAFT -> APPROVED (fast-path) or PENDING_DEV_REVIEW + ToolReviewRequest',
+          'Role check rejecting plain user (403) + Visual Eval Breakdown panel in UI'
+        ],
+        testPack: {
+          file: 'tests/test_day_05.py',
+          cmd: 'make migrate && make test && make openapi',
+          scenario: 'user -> 403; failing eval -> 400 with actionable reasons; passing eval with 0 missing tools -> APPROVED; with missing tool -> PENDING_DEV_REVIEW + queued dev request.'
+        },
+        skills: ['grill-me (T1)', 'workbench-task-runner + tdd (T2)', 'modern-web-guidance (T3)', '/browser (T3)', 'workbench-adversarial-review (T4)'],
+        tasks: [
+          { id: 'd5-t1', owner: 'YOU', text: 'T1: Map 4-case SME-First state machine & exact error payloads' },
+          { id: 'd5-t2', owner: 'AGENT', text: 'T2: Migration + sme_approve_workflow() gate + tool_review_requests + test_day_05.py' },
+          { id: 'd5-t3', owner: 'AGENT', text: 'T3: Run Eval + SME Approve + pass/fail breakdown UI in WorkbenchChat.tsx' },
+          { id: 'd5-t4', owner: 'YOU', text: 'T4: Manual 403/400 curl checks, Week-1 Friday Demo walkthrough, audit & commit' }
+        ]
+      },
+      {
+        day: 6, week: 1, hours: '3h', title: 'Multi-Model Postgres & Hybrid RAG',
+        chapters: 'DDIA Ch. 3',
+        objective: 'Search long clinical SOPs accurately by both exact medical terms and plain-language meaning—and guarantee retired guidelines never appear in search results again.',
+        components: ['c-rag', 'c-pg'],
+        guide: 'docs/plan/day-06/guide.md', agentTasks: 'docs/plan/day-06/agent-tasks.md',
+        capabilities: [
+          'Automatic document chunking + pgvector (HNSW) + tsvector (GIN) indexing on upload',
+          'SQL Reciprocal Rank Fusion (RRF) with strict SQL pre-filtering (tenant_id, is_active=true)',
+          'Atomic guideline retirement (PATCH /documents/{id}/retire)'
+        ],
+        testPack: {
+          file: 'tests/test_rag_ingest.py + tests/test_day_06.py',
+          cmd: 'make migrate && make test && make openapi',
+          scenario: 'Retired Guideline Isolation: upload clinical_sop_v1.txt, retire v1, upload clinical_sop_v2.txt (600mg) -> search returns ZERO v1 chunks and ranks v2 #1.'
+        },
+        skills: ['grill-me (T1)', 'workbench-task-runner (T2)', 'workbench-task-runner + tdd (T3)', 'workbench-adversarial-review (T4)'],
+        tasks: [
+          { id: 'd6-t1', owner: 'YOU', text: 'T1: Author clinical_sop_v2.txt (600mg threshold) & sketch SQL CTE + RRF pre-filters' },
+          { id: 'd6-t2', owner: 'AGENT', text: 'T2: document_chunks migration (vector ext, GIN + HNSW) + chunking/embedding pipeline' },
+          { id: 'd6-t3', owner: 'AGENT', text: 'T3: SQL RRF hybrid_search, atomic retire_document, upload hook & test_day_06.py' },
+          { id: 'd6-t4', owner: 'YOU', text: 'T4: Read every SQL line in rag.py, inspect \\d document_chunks in psql, audit & commit' }
+        ]
+      },
+      {
+        day: 7, week: 1, hours: '3h', title: 'Bounded Agent Executor + SearXNG web_search (+ Drill 3)',
+        chapters: 'AI Eng Ch. 5–6 + Drill 3',
+        objective: 'Pick an approved clinical workflow, upload a brand-new batch of clinical notes, and get a standardized report (JSON/CSV/Markdown) powered by Hybrid RAG, self-hosted web search, and a hard loop safety cap.',
+        components: ['c-ui-runner', 'c-executor', 'c-searxng'],
+        guide: 'docs/plan/day-07/guide.md', agentTasks: 'docs/plan/day-07/agent-tasks.md',
+        capabilities: [
+          '6 typed Approved Tools including Hybrid RAG search_docs, self-hosted SearXNG web_search & multi-format format_report',
+          'Bounded WorkflowExecutor (max_steps=8), safe if/else StepCondition & StepTimer telemetry',
+          'End-to-end Week 1 browser flow in WorkflowRunner.tsx (Upload -> Chat -> Pack -> Eval -> Approve -> Run)'
+        ],
+        testPack: {
+          file: 'tests/test_builtin_tools.py + tests/test_day_07.py',
+          cmd: 'make migrate && make test && make openapi',
+          scenario: 'Infinite Loop Guard: looping mock LLM halts cleanly at step_count == 8 with MAX_STEPS_EXCEEDED; DRAFT/PENDING_DEV_REVIEW runs rejected with 400.'
+        },
+        skills: ['grill-me (T1)', 'workbench-task-runner + tdd (T2)', 'workbench-task-runner (T3–T4)', 'modern-web-guidance + /browser (T4)', 'workbench-adversarial-review + improve-codebase-architecture (T5)'],
+        tasks: [
+          { id: 'd7-t1', owner: 'YOU', text: 'T1: Verify SearXNG JSON API, author clinical_notes_batch2.csv & sketch loop guard' },
+          { id: 'd7-t2', owner: 'AGENT', text: 'T2: 6 typed Approved Tools in tools/builtin.py (incl. SearXNG web_search & json/csv/md)' },
+          { id: 'd7-t3', owner: 'AGENT', text: 'T3: workflow_runs migration, ToolRetriever, evaluate_condition, WorkflowExecutor (max_steps=8)' },
+          { id: 'd7-t4', owner: 'AGENT', text: 'T4: WorkflowRunner.tsx UI for running Approved Workflows on new CSVs' },
+          { id: 'd7-t5', owner: 'YOU', text: 'T5: Full Week-1 browser E2E walkthrough, audit, improve-codebase-architecture & commit' }
+        ]
+      },
+      // WEEK 2
+      {
+        day: 8, week: 2, hours: '2h', title: 'Control Plane vs. Async Append-Only Trace Store',
+        chapters: 'DDIA Ch. 4',
+        objective: 'Move heavy execution trace logging off the request hot path into an async append-only store so heavy agent runs never slow down normal UI reads.',
+        components: ['c-flywheel'],
+        guide: 'docs/plan/day-08.md', agentTasks: 'docs/plan/day-08.md',
+        capabilities: [
+          'Non-blocking AsyncTraceWriter (asyncio.Queue batching every 200ms / 50 events)',
+          'Minimal-index append-only execution_traces table + rotating JSONL file sink',
+          'Graceful trace queue drain inside FastAPI lifespan on shutdown'
+        ],
+        testPack: {
+          file: 'tests/test_day_08.py',
+          cmd: 'make migrate && make test',
+          scenario: 'Write Isolation Load Test: 500 concurrent trace writes while polling GET /workflows 50 times -> control-plane p95 read latency stays flat (<50ms) and all 500 traces persist.'
+        },
+        skills: ['workbench-task-runner', 'workbench-adversarial-review'],
+        tasks: [
+          { id: 'd8-t1', owner: 'YOU', text: 'Manual: Sketch B-Tree vs LSM split & graceful lifespan flush' },
+          { id: 'd8-t2', owner: 'AGENT', text: 'Agent: execution_traces migration, AsyncTraceWriter, non-blocking enqueue & test_day_08.py' },
+          { id: 'd8-t3', owner: 'YOU', text: 'Manual: Verify 500-write load test, inspect JSONL/psql, audit & commit' }
+        ]
+      },
+      {
+        day: 9, week: 2, hours: '2h', title: 'Distillation Readiness Classifier (+ Drill 4 + Midpoint Mock)',
+        chapters: 'AI Eng Ch. 7 + Drill 4 + Midpoint Mock',
+        objective: 'Give admins an automated view identifying which high-volume, stable workflows are ready to distill into cheaper, faster models.',
+        components: ['c-ui-admin', 'c-flywheel'],
+        guide: 'docs/plan/day-09.md', agentTasks: 'docs/plan/day-09.md',
+        capabilities: [
+          'Model token cost estimator & per-workflow aggregation (runs, success rate, avg cost, p95)',
+          'Distillation readiness classifier (GET /admin/candidates) & AdminMetrics.tsx table'
+        ],
+        testPack: {
+          file: 'tests/test_day_09.py',
+          cmd: 'make test',
+          scenario: 'Classifier Precision: 50 seeded runs across 3 workflows (high-vol stable, low-vol, unstable) -> ONLY high-volume stable Workflow A flagged distillation_ready.'
+        },
+        skills: ['workbench-task-runner', 'workbench-adversarial-review'],
+        tasks: [
+          { id: 'd9-t1', owner: 'YOU', text: 'Manual: Complete EPUB Midpoint Mock Review & define distillation thresholds' },
+          { id: 'd9-t2', owner: 'AGENT', text: 'Agent: MODEL_COSTS config, candidates.py, GET /admin/candidates, UI table & test_day_09.py' },
+          { id: 'd9-t3', owner: 'YOU', text: 'Manual: Inspect SQL aggregation, verify UI table, audit & commit' }
+        ]
+      },
+      {
+        day: 10, week: 2, hours: '2h', title: 'Immutable Tool Registry (v1/v2, global/tenant, HTTP/MCP)',
+        chapters: 'DDIA Ch. 5',
+        objective: 'Prevent tool upgrades from ever breaking saved clinical workflows by versioning tools immutably, pinning versions in workflows, and supporting HTTP/MCP adapters.',
+        components: ['c-registry-occ'],
+        guide: 'docs/plan/day-10.md', agentTasks: 'docs/plan/day-10.md',
+        capabilities: [
+          'Immutable ToolDefinition (scope: global|tenant, execution_mode: builtin|sandbox|http_api|mcp_tool)',
+          'ToolAdapter protocol + HttpOrMcpAdapter stub (secret ref names only, zero raw secrets)',
+          'Breaking-change compatibility checker CLI (scripts/check_tool_compat.py)'
+        ],
+        testPack: {
+          file: 'tests/test_day_10.py',
+          cmd: 'make migrate && make test',
+          scenario: 'Zero-Breakage Upgrade: mutate v1 -> 409 Conflict; register breaking erp_lookup v2 -> existing v1-pinned workflow still runs cleanly while check-compat flags breaking change.'
+        },
+        skills: ['grill-me', 'workbench-task-runner + tdd', 'workbench-adversarial-review'],
+        tasks: [
+          { id: 'd10-t1', owner: 'YOU', text: 'Manual: Define BREAKING vs COMPATIBLE schema evolution rules & ToolAdapter contract' },
+          { id: 'd10-t2', owner: 'AGENT', text: 'Agent: ToolDefinition migration, ToolRegistry, HttpOrMcpAdapter, compat CLI & test_day_10.py' },
+          { id: 'd10-t3', owner: 'YOU', text: 'Manual: Run check_tool_compat.py CLI, review immutability & secret hygiene, commit' }
+        ]
+      },
+      {
+        day: 11, week: 2, hours: '2h', title: 'Automated PII-Redacted Dataset Export (+ Drill 5)',
+        chapters: 'AI Eng Ch. 8 + Drill 5',
+        objective: 'Export clean, deduplicated, secret- and PII-scrubbed JSONL datasets from successful production runs ready for evals or future model distillation.',
+        components: ['c-flywheel'],
+        guide: 'docs/plan/day-11.md', agentTasks: 'docs/plan/day-11.md',
+        capabilities: [
+          'Pure PII/secret redactor (MRN, SSN, email, phone, sk-..., Bearer, AKIA...)',
+          'Exact hash + 0.92 Jaccard near-duplicate filter',
+          'OpenAI-compatible JSONL export CLI (scripts/export_dataset.py)'
+        ],
+        testPack: {
+          file: 'tests/test_day_11.py',
+          cmd: 'make test',
+          scenario: 'PII & Dedup Gate: insert fake API key + email + duplicate trajectories -> exported JSONL has ZERO raw secrets/emails, typed placeholders, and 1 deduplicated row.'
+        },
+        skills: ['workbench-task-runner + tdd', 'workbench-adversarial-review'],
+        tasks: [
+          { id: 'd11-t1', owner: 'YOU', text: 'Manual: List every clinical PII/secret pattern & dedup threshold' },
+          { id: 'd11-t2', owner: 'AGENT', text: 'Agent: dataset_export.py pure transforms, CLI script & test_day_11.py' },
+          { id: 'd11-t3', owner: 'YOU', text: 'Manual: Run CLI & grep exported JSONL for zero raw secrets, audit & commit' }
+        ]
+      },
+      {
+        day: 12, week: 2, hours: '2h', title: 'Multi-Tenant Isolation, Primary Reads & v2 RLS Hook',
+        chapters: 'DDIA Ch. 6',
+        objective: 'Guarantee airtight tenant isolation across every database query and RAG search, ensure approval checks never read stale replicas, and lay the 2-line hook for v2 Postgres RLS.',
+        components: ['c-auth', 'c-registry-occ', 'c-pg'],
+        guide: 'docs/plan/day-12.md', agentTasks: 'docs/plan/day-12.md',
+        capabilities: [
+          'Strict 401 on missing X-Tenant-Id & centralized scoped_select() across all repos',
+          'get_primary_session(identity) vs get_replica_session(identity) + v2 Postgres RLS hook',
+          'Strongly consistent primary reads for check_tool_approved() & check_workflow_approved()'
+        ],
+        testPack: {
+          file: 'tests/test_day_12.py',
+          cmd: 'make test',
+          scenario: 'Cross-Tenant Isolation (tenant_b -> 404/empty on tenant_a workflows & RAG) + Read-After-Write Approval under simulated replica lag.'
+        },
+        skills: ['grill-me', 'workbench-task-runner', 'workbench-adversarial-review'],
+        tasks: [
+          { id: 'd12-t1', owner: 'YOU', text: 'Manual: Audit every query path & design primary/replica + v2 RLS seam' },
+          { id: 'd12-t2', owner: 'AGENT', text: 'Agent: auth strict 401, db/scoping.py, primary/replica session split & test_day_12.py' },
+          { id: 'd12-t3', owner: 'YOU', text: 'Manual (High-Touch): Audit every SQL query, run cross-tenant curl, audit & commit' }
+        ]
+      },
+      {
+        day: 13, week: 2, hours: '2h', title: 'Tenant Partitioning, Plan Metering & Redis Rate Limits',
+        chapters: 'DDIA Ch. 7',
+        objective: 'Stop one noisy department from starving other teams using atomic per-tenant Redis sliding-window rate limits driven by a SaaS-ready TenantPlan config.',
+        components: ['c-redis'],
+        guide: 'docs/plan/day-13.md', agentTasks: 'docs/plan/day-13.md',
+        capabilities: [
+          'Atomic Redis sliding-window rate limiter returning 429 + Retry-After + X-RateLimit-Remaining',
+          'Lightweight TENANT_PLANS config (starter/pro/enterprise) + monthly usage counters',
+          'Standardized tenant:{tenant_id}:... Redis key partitioning'
+        ],
+        testPack: {
+          file: 'tests/test_day_13.py',
+          cmd: 'make test',
+          scenario: 'Noisy Neighbor Isolation: blast 20 requests from tenant_a (limit=5/min) while tenant_b sends 1 -> tenant_a gets 429 after #5 while tenant_b succeeds (200) immediately.'
+        },
+        skills: ['workbench-task-runner', 'workbench-adversarial-review'],
+        tasks: [
+          { id: 'd13-t1', owner: 'YOU', text: 'Manual: Sketch Redis sorted-set sliding window & TENANT_PLANS limits' },
+          { id: 'd13-t2', owner: 'AGENT', text: 'Agent: TENANT_PLANS, middleware/rate_limit.py, attach to /run & /chat, test_day_13.py' },
+          { id: 'd13-t3', owner: 'YOU', text: 'Manual: Inspect tenant:* keys in redis-cli, audit & commit' }
+        ]
+      },
+      {
+        day: 14, week: 2, hours: '2h', title: 'Unified Model Gateway, Prefix & Redis Cache (+ Drill 6)',
+        chapters: 'AI Eng Ch. 9 + Drill 6',
+        objective: 'Route every AI call through one smart Model Gateway that optimizes KV prefix caching, picks fast vs. strong models automatically, and serves repeat runs from Redis at near-zero cost.',
+        components: ['c-gateway', 'c-redis'],
+        guide: 'docs/plan/day-14.md', agentTasks: 'docs/plan/day-14.md',
+        capabilities: [
+          'Single ModelGateway chokepoint with static-prefix prompt ordering',
+          'Automatic fast vs. strong model routing by task_type',
+          'Tenant-scoped Redis LLM cache + GET /metrics/gateway cost-savings telemetry'
+        ],
+        testPack: {
+          file: 'tests/test_day_14.py',
+          cmd: 'make test',
+          scenario: 'Cache Hit Proof: run same Approved Workflow twice on clinical_notes_batch2.csv -> Run 2 hits cache (<20ms, $0 incremental cost); classify routes fast, pack routes strong.'
+        },
+        skills: ['workbench-task-runner', 'workbench-adversarial-review', 'improve-codebase-architecture (Week 2 Wrap)'],
+        tasks: [
+          { id: 'd14-t1', owner: 'YOU', text: 'Manual: Design static-prefix prompt layout & fast/strong routing table' },
+          { id: 'd14-t2', owner: 'AGENT', text: 'Agent: llm/gateway.py, migrate all services, /metrics/gateway & test_day_14.py' },
+          { id: 'd14-t3', owner: 'YOU', text: 'Manual: Grep zero stray OpenAI clients, inspect Redis cache keys, Week-2 architecture review & commit' }
+        ]
+      },
+      // WEEK 3
+      {
+        day: 15, week: 3, hours: '2h', title: 'Optimistic Concurrency & Idempotent Write Tools',
+        chapters: 'DDIA Ch. 8',
+        objective: 'Prevent concurrent edits from silently overwriting each other and guarantee write-action tools (sending emails or creating tickets) execute at most once under retries or double-clicks.',
+        components: ['c-registry-occ', 'c-pg'],
+        guide: 'docs/plan/day-15.md', agentTasks: 'docs/plan/day-15.md',
+        capabilities: [
+          'Atomic SQL compare-and-set optimistic locking on PATCH /workflows/{id} (409 Conflict)',
+          'Postgres ON CONFLICT DO NOTHING idempotency table + SideEffectLedger',
+          'Idempotent write tools: send_audit_email & create_compliance_ticket'
+        ],
+        testPack: {
+          file: 'tests/test_day_15.py',
+          cmd: 'make migrate && make test',
+          scenario: 'Lost Update (stale expected_version -> 409) + Concurrent Exactly-Once Write (asyncio.gather with same idempotency_key -> identical ID & exactly 1 ledger row).'
+        },
+        skills: ['grill-me', 'workbench-task-runner + tdd', 'workbench-adversarial-review'],
+        tasks: [
+          { id: 'd15-t1', owner: 'YOU', text: 'Manual: Write atomic OCC UPDATE SQL & idempotency INSERT ... ON CONFLICT flow' },
+          { id: 'd15-t2', owner: 'AGENT', text: 'Agent: Migrations, idempotency.py, write tools, PATCH /workflows/{id} & test_day_15.py' },
+          { id: 'd15-t3', owner: 'YOU', text: 'Manual (High-Touch): Verify atomic SQL (zero Python TOCTOU checks), inspect ledger in psql & commit' }
+        ]
+      },
+      {
+        day: 16, week: 3, hours: '3h', title: 'Docker Sandbox, Dev Queue & Tool Promotion (+ Drill 7)',
+        chapters: 'AI Eng Ch. 10 + Epilogue + Drill 7',
+        objective: 'Safely test AI-drafted custom clinical tools (like dosage_unit_normalizer) inside a locked-down Docker cage and let developers promote them—automatically activating waiting workflows.',
+        components: ['c-ui-dev', 'c-sandbox'],
+        guide: 'docs/plan/day-16.md', agentTasks: 'docs/plan/day-16.md',
+        capabilities: [
+          'SandboxRunner interface + DockerSandboxRunner (--network=none --read-only --memory=256m --cpus=0.5 5s kill, 0 env)',
+          'POST /tools/draft, GET /tools/review-requests, /test-sandbox, /promote, /reject',
+          'Auto-transition PENDING_DEV_REVIEW -> APPROVED once final queued tool is promoted + ToolReview.tsx UI'
+        ],
+        testPack: {
+          file: 'tests/test_day_16.py',
+          cmd: 'make test',
+          scenario: 'Security Escape Test (malicious_tool.py fails HTTP, env read, root write, infinite loop kills in ~5s) + SME -> Dev Promotion auto-unlocking workflow.'
+        },
+        skills: ['grill-me', 'workbench-task-runner', 'modern-web-guidance + /browser', 'workbench-adversarial-review'],
+        tasks: [
+          { id: 'd16-t1', owner: 'YOU', text: 'Manual: Verify python:3.11-slim image & list every required Docker security flag' },
+          { id: 'd16-t2', owner: 'AGENT', text: 'Agent: malicious_tool.py, DockerSandboxRunner, tool draft/queue/promote routes, ToolReview.tsx & test_day_16.py' },
+          { id: 'd16-t3', owner: 'YOU', text: 'Manual (High-Touch): Audit every line of sandbox.py, test SME->Dev handshake live in browser & commit' }
+        ]
+      },
+      {
+        day: 17, week: 3, hours: '2h', title: 'PHI/PII Guardrails, Monotonic Clocks & SME Review',
+        chapters: 'AI Eng Ch. 10 + DDIA Ch. 9',
+        objective: 'Automatically block prompt injections, mask synthetic patient identifiers before calling any LLM or web search, enforce monotonic retry deadlines, and pause severe findings for SME review.',
+        components: ['c-executor', 'c-gateway', 'c-searxng'],
+        guide: 'docs/plan/day-17.md', agentTasks: 'docs/plan/day-17.md',
+        capabilities: [
+          'InjectionDetector + reversible PIIMasker protecting BOTH ModelGateway & SearXNG web_search',
+          'time.monotonic() bounded retries with full jitter + logical step_seq ordering',
+          'AWAITING_REVIEW pause + POST /runs/{id}/confirm (sme|admin, with optional annotation edits)'
+        ],
+        testPack: {
+          file: 'tests/test_day_17.py',
+          cmd: 'make test',
+          scenario: 'Reversible PHI Masking (0 raw MRN/SSN/API key leaves server) + Injection Block (400) + SME Review Pause (user -> 403, sme confirms & resumes).'
+        },
+        skills: ['workbench-task-runner + tdd', 'workbench-adversarial-review'],
+        tasks: [
+          { id: 'd17-t1', owner: 'YOU', text: 'Manual: List PHI/PII tokens, explain monotonic vs wall-clock & trace AWAITING_REVIEW' },
+          { id: 'd17-t2', owner: 'AGENT', text: 'Agent: guardrails.py, retry.py, gateway/web_search hooks, /runs/{id}/confirm & test_day_17.py' },
+          { id: 'd17-t3', owner: 'YOU', text: 'Manual: Test injection & MRN masking in Swagger, verify 403/200 confirm, audit & commit' }
+        ]
+      },
+      {
+        day: 18, week: 3, hours: '3h', title: 'Durable Checkpointing, Fencing Tokens & Worker (+ Drill 8)',
+        chapters: 'DDIA Ch. 10 + Drill 8',
+        objective: 'Make multi-step clinical runs survive sudden worker crashes without re-running completed steps—and block stale zombie workers with monotonically increasing fencing tokens.',
+        components: ['c-executor', 'c-pg'],
+        guide: 'docs/plan/day-18.md', agentTasks: 'docs/plan/day-18.md',
+        capabilities: [
+          'Per-step run_steps checkpointing (UNIQUE(run_id, step_index)) + leases + monotonic fencing_token',
+          'POST /runs/{id}/resume skipping completed steps & rejecting stale fencing tokens',
+          'Standalone local workbench-worker CLI (python -m workbench_api.worker, AKS KEDA-ready)'
+        ],
+        testPack: {
+          file: 'tests/test_day_18.py',
+          cmd: 'make migrate && make test',
+          scenario: 'Chaos Crash & Resume (kill right after Step 3 -> /resume skips Steps 1–3, runs 4–5) + Zombie Worker Fencing (stale token=1 rejected after token=2 acquired).'
+        },
+        skills: ['grill-me', 'workbench-task-runner', 'workbench-adversarial-review'],
+        tasks: [
+          { id: 'd18-t1', owner: 'YOU', text: 'Manual: Sketch lease + monotonic fencing_token SQL & step-resume flow' },
+          { id: 'd18-t2', owner: 'AGENT', text: 'Agent: RunStep migration, checkpointed executor, worker.py, /resume & test_day_18.py' },
+          { id: 'd18-t3', owner: 'YOU', text: 'Manual (High-Touch): Run a real kill -9 on workbench-worker, resume, inspect run_steps & commit' }
+        ]
+      },
+      {
+        day: 19, week: 3, hours: '3h', title: 'Redis Streams, Live SSE Progress & Analytics Consumer',
+        chapters: 'DDIA Ch. 11–12',
+        objective: 'Stream real-time step-by-step progress to the browser while an independent background consumer tracks live run and token counters from the exact same event log.',
+        components: ['c-ui-runner', 'c-redis'],
+        guide: 'docs/plan/day-19.md', agentTasks: 'docs/plan/day-19.md',
+        capabilities: [
+          'Standardized platform event envelope (contracts/events.schema.json) on Redis Streams',
+          'GET /runs/{id}/stream SSE endpoint (replays prior events + live tail)',
+          'Independent XREADGROUP analytics consumer + live progress timeline in WorkflowRunner.tsx'
+        ],
+        testPack: {
+          file: 'tests/test_day_19.py',
+          cmd: 'make test',
+          scenario: 'Multi-Consumer Fan-Out: SSE delivers ordered step_started -> tool_called -> step_completed -> run_finished while /metrics/realtime independently increments counters.'
+        },
+        skills: ['workbench-task-runner', 'modern-web-guidance + /browser', 'workbench-adversarial-review'],
+        tasks: [
+          { id: 'd19-t1', owner: 'YOU', text: 'Manual: Define contracts/events.schema.json & fetch() SSE strategy' },
+          { id: 'd19-t2', owner: 'AGENT', text: 'Agent: events.py (XADD + SSE + XREADGROUP), lifespan hook, live UI timeline & test_day_19.py' },
+          { id: 'd19-t3', owner: 'YOU', text: 'Manual: Watch 5-step run animate live in Chrome, inspect redis-cli XRANGE, audit & commit' }
+        ]
+      },
+      {
+        day: 20, week: 3, hours: '2h', title: 'Users/Roles UI, Clinical Audit Trail, Stream Replay (+ Drill 9)',
+        chapters: 'DDIA Ch. 13–14 + Drill 9',
+        objective: 'Lock down all 4 roles with a frontend Users/Roles manager, record an immutable clinical chain-of-custody audit log, prove derived analytics rebuild from the event log, and feed user edits into dataset export.',
+        components: ['c-ui-runner', 'c-ui-admin', 'c-auth', 'c-registry-occ', 'c-pg', 'c-redis', 'c-flywheel'],
+        guide: 'docs/plan/day-20.md', agentTasks: 'docs/plan/day-20.md',
+        capabilities: [
+          '4-role RBAC enforcement + Admin Users/Roles CRUD & frontend role switcher',
+          'Immutable AuditLog linking (specialist, workflow_version, approving_sme, tool_version, approving_developer)',
+          'DDIA Ch. 13 Stream Replay (POST /admin/rebuild-analytics from 0-0) + feedback flywheel'
+        ],
+        testPack: {
+          file: 'tests/test_day_20.py',
+          cmd: 'make migrate && make test',
+          scenario: '4-Role RBAC Matrix (403 checks) + Clinical Chain of Custody + Flush stats & rebuild identically from Redis Stream + Feedback exported in export_dataset.py.'
+        },
+        skills: ['workbench-task-runner', 'modern-web-guidance + /browser', 'workbench-adversarial-review'],
+        tasks: [
+          { id: 'd20-t1', owner: 'YOU', text: 'Manual: Write 4-role RBAC permission matrix & stream-replay rebuild flow' },
+          { id: 'd20-t2', owner: 'AGENT', text: 'Agent: UserAccount/AuditLog/RunFeedback migrations, RBAC, /admin/users, /audit, /rebuild-analytics, UI & test_day_20.py' },
+          { id: 'd20-t3', owner: 'YOU', text: 'Manual: Test all 4 roles in browser, trigger stream rebuild, audit & commit' }
+        ]
+      },
+      {
+        day: 21, week: 3, hours: '3h', title: 'End-to-End Clinical Demo & 2-Page Architecture RFC',
+        chapters: 'Final Synthesis & Mock Review',
+        objective: 'Prove the entire Clinical AI Workbench end-to-end in one reproducible demo backed by real local benchmark numbers, and deliver your 2-page Architecture RFC to greenlight your 4-person squad for Month 2.',
+        components: ['c-ui-chat', 'c-ui-runner', 'c-ui-dev', 'c-ui-admin', 'c-auth', 'c-packer', 'c-eval-gate', 'c-registry-occ', 'c-rag', 'c-executor', 'c-gateway', 'c-sandbox', 'c-pg', 'c-redis', 'c-searxng', 'c-flywheel'],
+        guide: 'docs/plan/day-21.md', agentTasks: 'docs/plan/day-21.md',
+        capabilities: [
+          'Single reproducible E2E test proving all 21 days work together seamlessly',
+          'Final exported contracts (openapi.json, workflow_spec.schema.json, events.schema.json)',
+          '2-Page Architecture RFC with real benchmarks + AKS/HIPAA/Squad Month 2 Execution Plan'
+        ],
+        testPack: {
+          file: 'tests/test_day_21_e2e.py (full suite)',
+          cmd: 'make test && make openapi',
+          scenario: 'Full Clinical Lifecycle: SOP -> Pack -> Eval -> SME Approve -> Dev Sandbox & Promote -> Batch Run (RAG + PHI-scrubbed SearXNG + SSE + SME Review + Cache + Audit + Export).'
+        },
+        skills: ['workbench-task-runner', 'workbench-adversarial-review', 'Manual RFC Writing & Live Demo'],
+        tasks: [
+          { id: 'd21-t1', owner: 'YOU', text: 'Manual: Review Day 1–20 reflections, run EPUB Final Mock Design Review & gather real benchmarks' },
+          { id: 'd21-t2', owner: 'AGENT', text: 'Agent: Build tests/test_day_21_e2e.py, verify 100% make test pass & export final contracts' },
+          { id: 'd21-t3', owner: 'YOU', text: 'Manual: Write crisp 2-page docs/RFC_AI_WORKBENCH.md, rehearse 10-min Live Clinical Pitch & unlock Month 2!' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT (localStorage + JSON Export/Import)
+    // =========================================================================
+    const STORAGE_KEY = 'ai_workbench_21day_progress_v1';
+    let state = {
+      selectedDay: 1,
+      zoom: 'L0',            // 'L0' | 'L1' | 'L2' | 'ALL'
+      selectedPillar: 'p2',  // active pillar in L1
+      selectedComp: 'c-packer', // active component in L2
+      highlightMode: 'only', // 'only' | 'cumulative'
+      completedDays: {},     // { 1: true, ... }
+      completedTasks: {},    // { 'd1-t1': true, ... }
+      theme: 'dark'
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+      document.getElementById('theme-btn').textContent = state.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // Status helpers
+    function isDayComplete(dayNum) {
+      return !!state.completedDays[dayNum];
+    }
+    function isDayPartial(dayNum) {
+      if (isDayComplete(dayNum)) return false;
+      const d = DAYS.find(x => x.day === dayNum);
+      if (!d) return false;
+      return d.tasks.some(t => state.completedTasks[t.id]);
+    }
+    function getCompStatus(comp) {
+      const total = comp.days.length;
+      const done = comp.days.filter(d => isDayComplete(d)).length;
+      if (done === total && total > 0) return 'done';
+      if (done > 0 || comp.days.some(d => isDayPartial(d))) return 'partial';
+      return 'pending';
+    }
+    function getPillarStats(pillarId) {
+      const comps = COMPONENTS.filter(c => c.pillar === pillarId);
+      const done = comps.filter(c => getCompStatus(c) === 'done').length;
+      const partial = comps.filter(c => getCompStatus(c) === 'partial').length;
+      const status = done === comps.length ? 'done' : (done > 0 || partial > 0 ? 'partial' : 'pending');
+      return { total: comps.length, done, status, comps };
+    }
+    function isCompHighlighted(comp) {
+      if (state.highlightMode === 'only') return comp.days.includes(state.selectedDay);
+      return comp.days.some(d => d <= state.selectedDay);
+    }
+    function isPillarHighlighted(pillarId) {
+      return COMPONENTS.filter(c => c.pillar === pillarId).some(c => isCompHighlighted(c));
+    }
+
+    // Actions
+    function selectDay(dayNum) {
+      state.selectedDay = dayNum;
+      const d = DAYS.find(x => x.day === dayNum);
+      // If zoomed into L1/L2, keep valid selection or focus first component of day if current isn't hit
+      if (d && d.components.length && (state.zoom === 'L1' || state.zoom === 'L2')) {
+        const firstComp = COMPONENTS.find(c => c.id === d.components[0]);
+        if (firstComp) {
+          state.selectedPillar = firstComp.pillar;
+          state.selectedComp = firstComp.id;
+        }
+      }
+      saveState();
+      render();
+    }
+    function toggleDayComplete(dayNum) {
+      const next = !state.completedDays[dayNum];
+      state.completedDays[dayNum] = next;
+      const d = DAYS.find(x => x.day === dayNum);
+      if (d) d.tasks.forEach(t => { state.completedTasks[t.id] = next; });
+      saveState();
+      render();
+    }
+    function toggleTask(dayNum, taskId) {
+      state.completedTasks[taskId] = !state.completedTasks[taskId];
+      const d = DAYS.find(x => x.day === dayNum);
+      if (d) {
+        const allDone = d.tasks.every(t => !!state.completedTasks[t.id]);
+        state.completedDays[dayNum] = allDone;
+      }
+      saveState();
+      render();
+    }
+    function setZoom(level) {
+      state.zoom = level;
+      saveState();
+      render();
+    }
+    function zoomToPillar(pillarId) {
+      state.selectedPillar = pillarId;
+      state.zoom = 'L1';
+      saveState();
+      render();
+    }
+    function zoomToComp(compId) {
+      const c = COMPONENTS.find(x => x.id === compId);
+      if (c) {
+        state.selectedPillar = c.pillar;
+        state.selectedComp = c.id;
+        state.zoom = 'L2';
+        saveState();
+        render();
+      }
+    }
+    function setMode(m) {
+      state.highlightMode = m;
+      saveState();
+      render();
+    }
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('theme-btn').textContent = state.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+      saveState();
+    }
+    function copyCmd(text, btn) {
+      navigator.clipboard?.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    }
+    function exportProgress() {
+      const blob = new Blob([JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        completedDays: state.completedDays,
+        completedTasks: state.completedTasks
+      }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'workbench-progress-snapshot.json';
+      a.click();
+    }
+    function importProgress(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.completedDays) state.completedDays = data.completedDays;
+          if (data.completedTasks) state.completedTasks = data.completedTasks;
+          saveState();
+          render();
+        } catch (e) { alert('Invalid progress JSON file.'); }
+      };
+      reader.readAsText(file);
+    }
+    function resetProgress() {
+      if (!confirm('Reset all completed days and task checkmarks?')) return;
+      state.completedDays = {};
+      state.completedTasks = {};
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 4. RENDERING
+    // =========================================================================
+    function renderProgress() {
+      const doneDays = DAYS.filter(d => isDayComplete(d.day)).length;
+      const pct = Math.round((doneDays / 21) * 100);
+      document.getElementById('progress-text').textContent = `${doneDays} / 21 Days Completed (${pct}%)`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      const doneComps = COMPONENTS.filter(c => getCompStatus(c) === 'done').length;
+      const partialComps = COMPONENTS.filter(c => getCompStatus(c) === 'partial').length;
+      document.getElementById('comp-progress-text').textContent =
+        `Components: ${doneComps}/${COMPONENTS.length} complete · ${partialComps} in progress`;
+
+      document.querySelectorAll('.sel-day-num').forEach(el => { el.textContent = state.selectedDay; });
+      ['L0', 'L1', 'L2', 'ALL'].forEach(z => {
+        document.getElementById('zoom-' + z.toLowerCase()).classList.toggle('active', state.zoom === z);
+      });
+      document.getElementById('mode-only').classList.toggle('active', state.highlightMode === 'only');
+      document.getElementById('mode-cum').classList.toggle('active', state.highlightMode === 'cumulative');
+    }
+
+    function renderRibbon() {
+      const weeks = [
+        { num: 1, label: 'W1 · Work' },
+        { num: 2, label: 'W2 · Scale' },
+        { num: 3, label: 'W3 · Prod' }
+      ];
+      document.getElementById('day-ribbon').innerHTML = weeks.map(w => {
+        const pills = DAYS.filter(d => d.week === w.num).map(d => {
+          const done = isDayComplete(d.day);
+          const part = isDayPartial(d.day);
+          const cls = ['day-pill', done ? 'completed' : (part ? 'partial' : ''), d.day === state.selectedDay ? 'selected' : ''].join(' ');
+          const icon = done ? '✓' : (part ? '◐' : '○');
+          return `<button class="${cls}" onclick="selectDay(${d.day})" title="${d.title}"><span>${icon}</span><span>Day ${d.day}</span></button>`;
+        }).join('');
+        return `<div class="week-row"><span class="week-label">${w.label}</span>${pills}</div>`;
+      }).join('');
+    }
+
+    function renderBreadcrumb() {
+      const bc = document.getElementById('breadcrumb');
+      const p = PILLARS.find(x => x.id === state.selectedPillar);
+      const c = COMPONENTS.find(x => x.id === state.selectedComp);
+      if (state.zoom === 'L0') {
+        bc.innerHTML = `<span><strong>Level 0: Big Picture (4 Pillars)</strong> — Click any pillar to zoom into its sub-components.</span>`;
+      } else if (state.zoom === 'L1') {
+        bc.innerHTML = `
+          <button class="crumb-link" onclick="setZoom('L0')">← L0 Big Picture</button>
+          <span>›</span>
+          <strong>L1: ${p.num} — ${p.title}</strong>
+          <span style="margin-left:auto;">Click any component box to zoom into L2 deep internals</span>`;
+      } else if (state.zoom === 'L2') {
+        bc.innerHTML = `
+          <button class="crumb-link" onclick="setZoom('L0')">L0 Big Picture</button>
+          <span>›</span>
+          <button class="crumb-link" onclick="zoomToPillar('${p.id}')">${p.title}</button>
+          <span>›</span>
+          <strong>L2: ${c.title}</strong>`;
+      } else {
+        bc.innerHTML = `
+          <button class="crumb-link" onclick="setZoom('L0')">← Back to L0 Big Picture</button>
+          <span>·</span>
+          <strong>Full Expanded Architecture (All 4 Pillars · 16 Components · L2 Deep Details)</strong>`;
+      }
+    }
+
+    function statusBadge(status) {
+      if (status === 'done') return `<span class="badge green">✓ Complete</span>`;
+      if (status === 'partial') return `<span class="badge amber">◐ In Progress</span>`;
+      return `<span class="badge">Upcoming</span>`;
+    }
+
+    function renderCanvas() {
+      renderBreadcrumb();
+      const canvas = document.getElementById('arch-canvas');
+
+      if (state.zoom === 'L0') {
+        canvas.innerHTML = `<div class="l0-grid">${PILLARS.map(p => {
+          const st = getPillarStats(p.id);
+          const hit = isPillarHighlighted(p.id);
+          const pct = Math.round((st.done / st.total) * 100);
+          const hitCount = st.comps.filter(c => isCompHighlighted(c)).length;
+          return `
+            <button class="pillar-card status-${st.status} ${hit ? 'day-hit' : 'dimmed'}" onclick="zoomToPillar('${p.id}')">
+              <div class="pillar-top">
+                <span class="pillar-num">${p.num}</span>
+                ${statusBadge(st.status)}
+              </div>
+              <div>
+                <div class="pillar-title">${p.title}</div>
+                <p class="pillar-desc">${p.plain}</p>
+              </div>
+              <div class="mini-bar"><div style="width:${pct}%"></div></div>
+              <div class="pillar-meta">
+                <span>${st.done}/${st.total} components done${hit ? ` · <strong style="color:var(--primary)">${hitCount} active</strong>` : ''}</span>
+                <span class="zoom-hint">Zoom in →</span>
+              </div>
+            </button>`;
+        }).join('')}</div>
+        <div class="flow-arrow" style="margin-top:16px;">Tip: Click any highlighted pillar above to inspect its sub-components (L1), or click <strong>Expand Full Map (All L2)</strong> at the top to see the entire production architecture.</div>`;
+        return;
+      }
+
+      if (state.zoom === 'L1') {
+        const p = PILLARS.find(x => x.id === state.selectedPillar);
+        const comps = COMPONENTS.filter(c => c.pillar === p.id);
+        canvas.innerHTML = `
+          <div style="margin-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-size:15px;font-weight:700;">${p.num}: ${p.title}</div>
+              <div style="font-size:12px;color:var(--muted);">${p.plain}</div>
+            </div>
+            <span class="badge">${p.flowHint}</span>
+          </div>
+          <div class="l1-grid">${comps.map(c => {
+            const st = getCompStatus(c);
+            const hit = isCompHighlighted(c);
+            const dayBadges = c.days.map(d => `<span class="badge ${isDayComplete(d) ? 'green' : (d === state.selectedDay ? 'blue' : '')}">D${d}</span>`).join(' ');
+            return `
+              <button class="comp-card status-${st} ${hit ? 'day-hit' : 'dimmed'}" onclick="zoomToComp('${c.id}')">
+                <div class="comp-head">
+                  <div class="comp-title">${c.title}</div>
+                  ${statusBadge(st)}
+                </div>
+                <p class="comp-plain">${c.short}</p>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:4px;">${dayBadges}</div>
+                <div style="font-size:11.5px;font-weight:600;color:var(--primary);margin-top:2px;">Inspect L2 internals →</div>
+              </button>`;
+          }).join('')}</div>`;
+        return;
+      }
+
+      if (state.zoom === 'L2') {
+        const c = COMPONENTS.find(x => x.id === state.selectedComp);
+        const st = getCompStatus(c);
+        const dayBtns = c.days.map(d =>
+          `<button class="btn ${isDayComplete(d) ? 'green' : (d === state.selectedDay ? 'primary' : '')}" onclick="selectDay(${d})">Day ${d} ${isDayComplete(d) ? '✓' : ''}</button>`
+        ).join(' ');
+        canvas.innerHTML = `
+          <div class="l2-box">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div>
+                <div style="font-size:17px;font-weight:700;">${c.title}</div>
+                <div style="font-size:13px;color:var(--muted);margin-top:2px;">${c.short}</div>
+              </div>
+              ${statusBadge(st)}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+              <span style="font-size:12px;color:var(--muted);font-weight:600;">Built / Hardened On:</span>
+              ${dayBtns}
+            </div>
+            <div class="l2-grid">
+              <div class="info-card">
+                <h4>Deep Architecture Mechanisms (DDIA / AI Eng)</h4>
+                <p>${c.mechanisms}</p>
+              </div>
+              <div class="info-card">
+                <h4>What Breaks Without This Component?</h4>
+                <p>${c.breaks}</p>
+              </div>
+              <div class="info-card">
+                <h4>API / Data Contracts</h4>
+                <div class="mono" style="font-size:12px;color:var(--code-text);word-break:break-word;">${c.contracts}</div>
+              </div>
+              <div class="info-card">
+                <h4>Exact Repo Files</h4>
+                <div class="mono" style="font-size:12px;color:var(--code-text);word-break:break-word;">${c.files}</div>
+              </div>
+            </div>
+            <div class="info-card">
+              <h4>Post-MVP AKS / Unified Platform Seam</h4>
+              <p>${c.aksSeam}</p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // FULL EXPANDED VIEW (ALL L2)
+      canvas.innerHTML = PILLARS.map(p => {
+        const st = getPillarStats(p.id);
+        return `
+          <div class="expanded-pillar">
+            <div class="expanded-pillar-head">
+              <div>
+                <strong>${p.num} · ${p.title}</strong>
+                <span style="font-size:12px;color:var(--muted);margin-left:8px;">${st.done}/${st.total} complete</span>
+              </div>
+              <span class="badge">${p.flowHint}</span>
+            </div>
+            <div class="l1-grid">${st.comps.map(c => {
+              const cst = getCompStatus(c);
+              const hit = isCompHighlighted(c);
+              return `
+                <button class="comp-card status-${cst} ${hit ? 'day-hit' : 'dimmed'}" onclick="zoomToComp('${c.id}')">
+                  <div class="comp-head">
+                    <div class="comp-title">${c.title}</div>
+                    ${statusBadge(cst)}
+                  </div>
+                  <p class="comp-plain">${c.short}</p>
+                  <div class="l2-inline-meta">
+                    <div><strong>Days:</strong> ${c.days.map(d => 'D' + d).join(', ')}</div>
+                    <div><strong>Core:</strong> ${c.mechanisms}</div>
+                    <div class="mono" style="color:var(--code-text);word-break:break-word;">${c.files}</div>
+                  </div>
+                </button>`;
+            }).join('')}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderInspector() {
+      const d = DAYS.find(x => x.day === state.selectedDay);
+      const done = isDayComplete(d.day);
+      const touchedComps = d.components.map(id => COMPONENTS.find(c => c.id === id)).filter(Boolean);
+      const firstPillarId = touchedComps[0]?.pillar || 'p1';
+
+      document.getElementById('day-inspector').innerHTML = `
+        <div class="panel-head">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge blue">Day ${d.day} of 21</span>
+            <span class="badge">${d.hours}</span>
+            <span class="badge">${d.chapters}</span>
+          </div>
+          <button class="btn ${done ? 'green' : 'primary'}" onclick="toggleDayComplete(${d.day})">
+            ${done ? '✓ Day Completed' : 'Mark Day Complete'}
+          </button>
+        </div>
+        <div class="panel-body">
+          <div class="day-title-row">
+            <h2>${d.title}</h2>
+          </div>
+
+          <div class="section-block" style="margin-top:10px;padding-top:10px;border-top:none;">
+            <div class="section-label">Plain-Language Objective (What You Will Have)</div>
+            <div class="objective-box">${d.objective}</div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">
+              <span>Components Built / Hardened Today (${touchedComps.length})</span>
+              <button class="crumb-link" onclick="zoomToPillar('${firstPillarId}')">Zoom into pillar →</button>
+            </div>
+            <div class="skill-row">
+              ${touchedComps.map(c => `<button class="btn" style="font-size:11.5px;padding:4px 8px;" onclick="zoomToComp('${c.id}')">${c.title}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">
+              <span>Task Checklist (YOU vs. AGENT)</span>
+              <span>${d.tasks.filter(t => state.completedTasks[t.id]).length}/${d.tasks.length}</span>
+            </div>
+            ${d.tasks.map(t => {
+              const checked = !!state.completedTasks[t.id];
+              const ownerBadge = t.owner === 'YOU' ? `<span class="badge purple">YOU</span>` : `<span class="badge blue">AGENT</span>`;
+              return `
+                <label class="task-item ${checked ? 'done' : ''}">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTask(${d.day}, '${t.id}')" />
+                  <div style="flex:1;">
+                    <div style="margin-bottom:2px;">${ownerBadge}</div>
+                    <div>${t.text}</div>
+                  </div>
+                </label>`;
+            }).join('')}
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">Capabilities Unlocked Today</div>
+            <ul class="cap-list">${d.capabilities.map(cap => `<li>${cap}</li>`).join('')}</ul>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">Verification &amp; Failure Test Pack</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;"><strong>Test Files:</strong> <code style="color:var(--code-text)">${d.testPack.file}</code></div>
+            <div style="font-size:12.5px;margin-bottom:8px;"><strong>Proves:</strong> ${d.testPack.scenario}</div>
+            <div class="cmd-box">
+              <code>${d.testPack.cmd}</code>
+              <button class="btn" style="padding:3px 8px;flex-shrink:0;" onclick="copyCmd('${d.testPack.cmd.replace(/'/g, "\\'")}', this)">Copy</button>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">Recommended Skills</div>
+            <div class="skill-row">${d.skills.map(s => `<span class="badge">${s}</span>`).join('')}</div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">Repo Spec Files</div>
+            <div style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
+              <div><strong>Your Guide:</strong> <code style="color:var(--code-text)">${d.guide}</code></div>
+              <div><strong>Agent Tasks:</strong> <code style="color:var(--code-text)">${d.agentTasks}</code></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function render() {
+      renderProgress();
+      renderRibbon();
+      renderCanvas();
+      renderInspector();
+    }
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
